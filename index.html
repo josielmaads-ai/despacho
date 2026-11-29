@@ -4191,6 +4191,256 @@ input.cap-date.form-input {
 #page-nexus .btn-sm, .nx-mover .btn-sm{padding:5px 11px}
 
 </style>
+<style id="cap-evolucao-styles">
+/* ============================================================
+   EVOLUÇÃO CONTAS A PAGAR — controle de solicitações, mini dashboard,
+   saldos a deduzir, relatório de disponíveis, histórico por ciclo
+   e comparador NUMERA. Cores: Disponível=verde · Solicitado=azul ·
+   Alerta=âmbar · Divergência=vermelho · Pago=cinza · EXE=teal · RAP=âmbar
+   ============================================================ */
+.cx-mono { font-family: var(--font-mono); }
+.cx-num  { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx-muted { color: var(--text-secondary); }
+
+/* ── Status de solicitação (coluna Controle) ── */
+.cx-st {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 12px; white-space: nowrap;
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+}
+.cx-st-disp { background: rgba(34,197,94,.14);  color: #22c55e; border: 1px solid rgba(34,197,94,.32); }
+.cx-st-sol  { background: rgba(59,130,246,.16); color: #60a5fa; border: 1px solid rgba(59,130,246,.38); }
+.cx-st-pago { background: rgba(148,163,184,.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,.30); }
+.cx-st-vazio{ background: rgba(244,63,94,.12);  color: #fb7185; border: 1px solid rgba(244,63,94,.30); }
+.cx-st-parc { background: rgba(245,158,11,.14); color: #fbbf24; border: 1px solid rgba(245,158,11,.34); }
+.cx-chip {
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  padding: 1px 7px; border-radius: 8px; font-size: 9.5px; font-weight: 800;
+  letter-spacing: .05em; text-transform: uppercase;
+}
+.cx-chip-pend  { background: rgba(245,158,11,.14); color: #fbbf24; border: 1px solid rgba(245,158,11,.32); }
+.cx-chip-reab  { background: rgba(34,197,94,.10);  color: #4ade80; border: 1px dashed rgba(34,197,94,.45); }
+.cx-ciclo-tag  { font-size: 10px; color: var(--text-secondary); font-family: var(--font-mono); }
+.cx-ctl { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.cx-ctl-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.cx-act {
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+  background: rgba(59,130,246,.10); color: #93c5fd; border: 1px solid rgba(59,130,246,.35);
+  transition: all .15s;
+}
+.cx-act:hover { background: rgba(59,130,246,.22); border-color: rgba(59,130,246,.6); color: #dbeafe; }
+.cx-act-lock { background: rgba(148,163,184,.08); color: #94a3b8; border-color: rgba(148,163,184,.25); cursor: not-allowed; }
+.cx-act-lock:hover { background: rgba(148,163,184,.14); border-color: rgba(148,163,184,.4); color: #cbd5e1; }
+.cx-act-sm { padding: 2px 7px; font-size: 10px; }
+
+/* ── Mini dashboard (aba Lançamentos) ── */
+.cx-mini {
+  background: linear-gradient(160deg, rgba(59,130,246,.07), var(--bg-card) 55%);
+  border: 1px solid rgba(59,130,246,.24); border-radius: var(--radius-xl);
+  padding: 18px 20px; margin-bottom: 20px;
+  animation: cxFade .25s ease;
+}
+@keyframes cxFade { from { opacity: .55; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.cx-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.cx-mini-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #93c5fd; }
+.cx-mini-title svg { width: 16px; height: 16px; }
+.cx-pill { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; padding: 2px 8px; border-radius: 10px; background: rgba(59,130,246,.14); color: #93c5fd; text-transform: none; }
+.cx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.cx-kpi {
+  position: relative; background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 14px 16px 14px 19px; overflow: hidden;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.cx-kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--kc); }
+.cx-kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.28); border-color: var(--kc); }
+.cx-kpi-lbl { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--text-secondary); }
+.cx-kpi-lbl svg { width: 13px; height: 13px; color: var(--kc); }
+.cx-kpi-val { font-size: 22px; font-weight: 800; color: var(--kc); margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -.4px; }
+.cx-kpi-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+.cx-kpi-total { --kc: #3b82f6; }
+.cx-kpi-exe   { --kc: #14b8a6; }
+.cx-kpi-rap   { --kc: #f59e0b; }
+.cx-kpi-qtd   { --kc: #a78bfa; }
+.cx-kpi-ok    { --kc: #22c55e; }
+.cx-kpi-warn  { --kc: #f59e0b; }
+.cx-kpi-liq   { --kc: #22c55e; }
+.cx-kpi-sal   { --kc: #3b82f6; }
+.cx-scroll { overflow-x: auto; }
+.cx-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cx-tbl th {
+  padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text-secondary); background: var(--bg-surface);
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.cx-tbl th.cx-num, .cx-tbl td.cx-num { text-align: right; }
+.cx-tbl td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text-primary); vertical-align: middle; }
+.cx-tbl tbody tr:hover { background: rgba(255,255,255,.035); }
+.cx-tbl tr.cx-total td { background: rgba(59,130,246,.08); font-weight: 800; border-top: 2px solid rgba(59,130,246,.3); border-bottom: none; }
+.cx-tbl tr.cx-grp td { background: rgba(255,255,255,.04); font-weight: 800; font-size: 11px; letter-spacing: .05em; color: var(--text-primary); }
+.cx-tbl tr.cx-sub td { background: rgba(255,255,255,.02); font-weight: 700; color: var(--text-secondary); font-size: 11px; }
+.cx-tbl.cx-sticky thead th { position: sticky; top: 0; z-index: 1; }
+.cx-tbl th.cx-sortable { cursor: pointer; user-select: none; }
+.cx-tbl th.cx-sortable:hover { color: var(--text-primary); }
+.cx-c-exe { color: #2dd4bf; font-weight: 700; }
+.cx-c-rap { color: #fbbf24; font-weight: 700; }
+.cx-c-tot { color: #93c5fd; font-weight: 800; }
+.cx-c-zero{ color: var(--text-muted); font-weight: 500; }
+.cx-tag-exe, .cx-tag-rap {
+  display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; letter-spacing: .05em;
+}
+.cx-tag-exe { background: rgba(20,184,166,.15); color: #2dd4bf; border: 1px solid rgba(20,184,166,.32); }
+.cx-tag-rap { background: rgba(245,158,11,.15); color: #fbbf24; border: 1px solid rgba(245,158,11,.32); }
+.cx-bar { display: flex; height: 7px; min-width: 90px; border-radius: 4px; overflow: hidden; background: var(--bg-surface); }
+.cx-bar-exe { background: #14b8a6; transition: width .35s; }
+.cx-bar-rap { background: #f59e0b; transition: width .35s; }
+.cx-empty {
+  padding: 22px 16px; text-align: center; font-size: 12.5px; color: var(--text-secondary);
+  border: 1px dashed var(--border-bright); border-radius: var(--radius-md); background: rgba(255,255,255,.02);
+}
+.cx-alert {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin-top: 10px;
+  border-radius: var(--radius-sm); font-size: 12px; line-height: 1.55;
+  border: 1px solid; color: var(--text-primary);
+}
+.cx-alert b { font-weight: 800; }
+.cx-alert-warn { background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.34); }
+.cx-alert-info { background: rgba(59,130,246,.08); border-color: rgba(59,130,246,.32); }
+.cx-alert-ok   { background: rgba(34,197,94,.08);  border-color: rgba(34,197,94,.32); }
+.cx-alert-err  { background: rgba(244,63,94,.09);  border-color: rgba(244,63,94,.38); }
+.cx-alert > span:first-child { flex-shrink: 0; }
+
+/* ── Saldos: conferência ── */
+.cx-saldo-conf { margin-bottom: 22px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.cx-saldo-conf-head { padding: 10px 14px; background: rgba(20,184,166,.05); border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-teal); }
+.cx-saldo-reg { font-size: 10.5px; color: var(--text-secondary); margin-top: 3px; max-width: 520px; line-height: 1.5; }
+.cx-proc-item { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated); margin-bottom: 6px; font-size: 12px; }
+
+/* ── Relatório (disponíveis) ── */
+.cx-rel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.cx-rel-title { font-size: 17px; font-weight: 800; color: var(--text-primary); }
+.cx-rel-sub { font-size: 12px; color: var(--text-secondary); margin-top: 3px; max-width: 760px; line-height: 1.55; }
+.cx-pdf-btn { padding: 11px 20px !important; font-size: 12.5px !important; letter-spacing: .06em; }
+.cx-rel-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--border); align-items: center; }
+.cx-rel-tools .cap-filter-input { min-width: 130px; }
+.cx-rel-tools #cx-rel-q { flex: 1 1 260px; }
+.cx-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); cursor: pointer; user-select: none; }
+.cx-rel-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); }
+
+/* ── Histórico por ciclo ── */
+.cx-hc { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 14px; overflow: hidden; }
+.cx-hc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px 10px; }
+.cx-hc-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; font-weight: 800; color: var(--text-primary); }
+.cx-hc-num { color: #93c5fd; }
+.cx-hc-meta { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.6; }
+.cx-hc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; padding: 0 18px 10px; }
+.cx-hc-k { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; }
+.cx-hc-k-l { font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+.cx-hc-k-v { font-size: 15px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.cx-hc-note { padding: 0 18px 10px; font-size: 11px; color: var(--text-secondary); }
+.cx-hc-sec { padding: 0 18px 12px; }
+.cx-hc-sec-t { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--text-secondary); margin: 2px 0 6px; display: flex; align-items: center; gap: 8px; }
+.cx-hc .cx-tbl { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.cx-hc .cx-tbl td, .cx-hc .cx-tbl th { padding: 7px 10px; }
+.cx-hc details { margin: 0 18px 14px; border: 1px dashed var(--border-bright); border-radius: var(--radius-sm); background: rgba(255,255,255,.02); }
+.cx-hc details > summary { cursor: pointer; padding: 8px 12px; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); list-style: none; }
+.cx-hc details > summary::-webkit-details-marker { display: none; }
+.cx-hc details[open] > summary { border-bottom: 1px dashed var(--border-bright); }
+.cx-hc details .cx-tbl { border: none; border-radius: 0; background: transparent; }
+.cx-strike td { text-decoration: line-through; text-decoration-color: rgba(244,63,94,.6); color: var(--text-secondary) !important; }
+.cx-strike td:last-child, .cx-strike td.cx-nostrike { text-decoration: none; }
+.cx-hc .hist-pf-block { margin: 0 18px 12px; }
+
+/* ── Modal de saldo processado ── */
+.cx-modal-ico { width: 40px; height: 40px; border-radius: 12px; background: rgba(34,197,94,.14); color: #22c55e; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+@media (max-width: 720px) {
+  .cx-mini { padding: 14px 12px; }
+  .cx-kpi-val { font-size: 18px; }
+  .cx-hc-head, .cx-hc-kpis, .cx-hc-sec, .cx-hc-note { padding-left: 12px; padding-right: 12px; }
+  .cx-rel-tools { padding: 12px; }
+}
+
+/* ============================================================
+   NUMERA — COMPARADOR DE CPF/CNPJ (tema claro do módulo)
+   ============================================================ */
+#page-numera .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#page-numera .cmp-box { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+#page-numera .cmp-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+#page-numera .cmp-box-title { font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+#page-numera .cmp-badge-list { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; font-size: 13px; font-weight: 800; color: var(--ink); }
+#page-numera .cmp-badge-a { background: var(--mint); }
+#page-numera .cmp-badge-b { background: var(--amber); }
+#page-numera .cmp-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+#page-numera .cmp-tools .btn { padding: 6px 10px; font-size: 11.5px; }
+#page-numera textarea.cmp-ta {
+  width: 100%; min-height: 190px; resize: vertical; border: 1.5px solid var(--paper-dim); border-radius: 8px;
+  padding: 12px 14px; font-family: var(--mono); font-size: 13.5px; line-height: 1.55; color: var(--ink); background: #fff;
+  transition: border-color .15s;
+}
+#page-numera textarea.cmp-ta:focus { outline: none; border-color: var(--mint); }
+#page-numera .cmp-info { font-family: var(--mono); font-size: 11.5px; color: var(--text-soft); min-height: 18px; line-height: 1.6; }
+#page-numera .cmp-info b { color: var(--ink); }
+#page-numera .cmp-info .warn { color: #B67B12; }
+#page-numera .cmp-info .bad { color: #B23A2F; }
+#page-numera .cmp-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+#page-numera .btn.cmp-go { background: var(--mint); color: var(--ink); border-color: var(--mint); font-weight: 800; letter-spacing: .4px; padding: 11px 22px; font-size: 13.5px; }
+#page-numera .btn.cmp-go:hover { background: #00c293; }
+#page-numera .cmp-status { margin-top: 18px; border-radius: var(--r); padding: 16px 20px; display: flex; align-items: center; gap: 14px; border: 1px solid; }
+#page-numera .cmp-status.ok  { background: #E6FBF4; border-color: #B9EDDA; color: #07694c; }
+#page-numera .cmp-status.bad { background: #FDECEA; border-color: #F6C5BE; color: #8f2d24; }
+#page-numera .cmp-status .ico { font-size: 26px; line-height: 1; }
+#page-numera .cmp-status .t1 { font-family: var(--mono); font-weight: 800; font-size: 15px; letter-spacing: .5px; }
+#page-numera .cmp-status .t2 { font-size: 12.5px; margin-top: 2px; opacity: .9; }
+#page-numera .cmp-dash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+#page-numera .cmp-dash .dash-card .value { font-size: 26px; }
+#page-numera .cmp-dash .dash-card .sub { font-family: var(--mono); font-size: 11px; color: var(--text-soft); margin-top: 6px; line-height: 1.5; }
+#page-numera .dash-card.violet { border-top: 3px solid #6446C4; }
+#page-numera .cmp-laudo { margin-top: 16px; padding: 20px 22px; border-left: 5px solid var(--mint); }
+#page-numera .cmp-laudo.bad { border-left-color: var(--coral); }
+#page-numera .cmp-laudo h3 { font-family: var(--mono); font-size: 13px; letter-spacing: .5px; margin-bottom: 10px; color: var(--ink); }
+#page-numera .cmp-laudo p { font-size: 13.5px; line-height: 1.7; color: var(--text); margin-bottom: 8px; }
+#page-numera .cmp-laudo p.res { font-family: var(--mono); font-weight: 800; letter-spacing: .4px; margin-top: 12px; }
+#page-numera .cmp-laudo .head-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+#page-numera .cmp-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 20px; }
+#page-numera .cmp-tab {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--paper-dim); background: #fff; color: var(--text-soft); display: inline-flex; align-items: center; gap: 7px; transition: all .15s;
+}
+#page-numera .cmp-tab:hover { background: var(--paper); }
+#page-numera .cmp-tab.active { background: var(--ink); color: var(--mint); border-color: var(--ink); }
+#page-numera .cmp-tab .n { background: var(--paper-dim); color: var(--ink); border-radius: 10px; padding: 1px 7px; font-size: 10.5px; }
+#page-numera .cmp-tab.active .n { background: var(--mint); color: var(--ink); }
+#page-numera .cmp-tab.t-div .n { background: #FDECEA; color: #B23A2F; }
+#page-numera .cmp-tab.t-ok .n { background: #E6FBF4; color: var(--mint-dim); }
+#page-numera .cmp-tab.t-warn .n { background: #FFF3E2; color: #B67B12; }
+#page-numera .cmp-sec-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--paper-dim); }
+#page-numera .cmp-sec-tools .search-input { min-width: 180px; }
+#page-numera .cmp-sec-note { font-size: 12px; color: var(--text-soft); padding: 10px 16px; background: var(--paper); border-bottom: 1px solid var(--paper-dim); }
+#page-numera .cmp-tbl-wrap { overflow-x: auto; }
+#page-numera table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+#page-numera table.cmp-tbl th { text-align: left; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-soft); padding: 11px 14px; border-bottom: 2px solid var(--paper-dim); background: var(--paper); white-space: nowrap; }
+#page-numera table.cmp-tbl td { padding: 9px 14px; border-bottom: 1px solid var(--paper-dim); vertical-align: middle; }
+#page-numera table.cmp-tbl td.mono { font-family: var(--mono); font-weight: 700; letter-spacing: .3px; }
+#page-numera table.cmp-tbl tbody tr:hover { background: #FAFCFB; }
+#page-numera .pill { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 5px; display: inline-block; white-space: nowrap; }
+#page-numera .pill.ok   { background: #E6FBF4; color: var(--mint-dim); }
+#page-numera .pill.bad  { background: #FDECEA; color: #B23A2F; }
+#page-numera .pill.warn { background: #FFF3E2; color: #B67B12; }
+#page-numera .pill.info { background: #EEEAFB; color: #6446C4; }
+#page-numera .pill.mute { background: var(--paper); color: var(--text-soft); }
+#page-numera .cmp-ocr-note { font-size: 11.5px; color: var(--text-soft); margin-top: 8px; }
+#page-numera .cmp-hidden-file { display: none; }
+@media (max-width: 900px) {
+  #page-numera .cmp-grid { grid-template-columns: 1fr; }
+  #page-numera .cmp-dash { grid-template-columns: repeat(2, 1fr); }
+}
+
+.cx-pill-warn { background: rgba(245,158,11,.16); color: #fbbf24; }
+.cx-pill-ok   { background: rgba(34,197,94,.14);  color: #4ade80; }
+.cx-pill-bad  { background: rgba(244,63,94,.16);  color: #fda4af; }
+</style>
+
 <style id="energia-module-styles">
 /* ============================================================
    ENERGIA — MODULE STYLES (módulo nativo, reaproveita tokens do sistema)
@@ -6823,6 +7073,7 @@ input.cap-date.form-input {
           </div>
         </div>
 
+        <div id="cap-mini-dash"></div>
         <div class="cap-table-card">
           <div class="cap-table-header" style="flex-direction:column;align-items:stretch;gap:12px">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
@@ -6849,6 +7100,7 @@ input.cap-date.form-input {
               <select class="cap-filter-input" id="cap-filter-classe" onchange="renderCapTable()"><option value="">NP/RP/AV/RB/SF</option><option>NP</option><option>RP</option><option>AV</option><option>RB</option><option>SF</option></select>
               <input class="cap-filter-input" id="cap-filter-fonte" placeholder="Fonte..." oninput="renderCapTable()">
               <select class="cap-filter-input" id="cap-filter-pago" onchange="renderCapTable()"><option value="">Pago?</option><option value="sim">✓ Pago</option><option value="nao">✗ Não Pago</option></select>
+              <select class="cap-filter-input" id="cap-filter-solic" onchange="renderCapTable()" title="Status da solicitação financeira"><option value="">Solicitação</option><option value="disponivel">Disponível</option><option value="solicitado">Solicitado</option><option value="desmarcado">Reaberto (desmarcado)</option><option value="pago">Pago</option></select>
               <select class="cap-filter-input" id="cap-filter-situacao" onchange="renderCapTable()"><option value="">Situação</option><option>Processo enviado</option><option>Aguardando comprovante</option><option>Anexado</option><option>Não enviado</option></select>
               <select class="cap-filter-input" id="cap-filter-competencia" onchange="renderCapTable()"><option value="">Competência</option></select>
               <input class="cap-filter-input" id="cap-filter-valor-min" placeholder="Valor mín" oninput="renderCapTable()" style="width:100px">
@@ -6871,20 +7123,21 @@ input.cap-date.form-input {
           <div class="cap-table-wrap">
             <table class="cap-table cap-table-lanc">
               <colgroup>
+                <col style="width:3%">
                 <col style="width:4%">
-                <col style="width:6%">
+                <col style="width:5%">
+                <col style="width:10%">
+                <col style="width:8%">
+                <col style="width:14%">
+                <col style="width:8%">
                 <col style="width:6%">
                 <col style="width:12%">
+                <col style="width:7.5%">
+                <col style="width:7.5%">
+                <col style="width:6.5%">
                 <col style="width:8%">
-                <col style="width:22%">
-                <col style="width:8%">
-                <col style="width:7%">
-                <col style="width:8%">
-                <col style="width:8%">
-                <col style="width:8%">
-                <col style="width:11%">
               </colgroup>
-              <thead><tr><th style="text-align:center"><input type="checkbox" id="cap-select-all" onchange="toggleSelectAllCap(this)" title="Selecionar todos"></th><th onclick="sortCap('tipo')">Tipo</th><th onclick="sortCap('classe')">Classe</th><th onclick="sortCap('documento')">Documento</th><th>Fonte</th><th>Fornecedor</th><th onclick="sortCap('valor')">Valor</th><th>Pago</th><th>Solicitação</th><th>Pagamento</th><th>Situação</th><th>Ações</th></tr></thead>
+              <thead><tr><th style="text-align:center"><input type="checkbox" id="cap-select-all" onchange="toggleSelectAllCap(this)" title="Selecionar todos"></th><th onclick="sortCap('tipo')">Tipo</th><th onclick="sortCap('classe')">Classe</th><th onclick="sortCap('documento')">Documento</th><th>Fonte</th><th>Fornecedor</th><th onclick="sortCap('valor')">Valor</th><th>Pago</th><th>Controle</th><th>Solicitação</th><th>Pagamento</th><th>Situação</th><th>Ações</th></tr></thead>
               <tbody id="cap-table-body"></tbody>
             </table>
           </div>
@@ -6899,7 +7152,7 @@ input.cap-date.form-input {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
               Cadastro de Saldo por Tipo e Fonte
             </div>
-            <div style="font-size:12px;color:var(--text-muted)">Saldo remanescente é automaticamente abatido na próxima solicitação</div>
+            <div style="font-size:12px;color:var(--text-muted)">O saldo é deduzido por Fonte + EXE/RAP ao Solicitar Financeiro / Encerrar Ciclo</div>
           </div>
           <div class="saldo-body">
             <div class="cap-grid-3" style="margin-bottom:16px">
@@ -6919,14 +7172,27 @@ input.cap-date.form-input {
                 <input class="form-input highlight" id="saldo-valor" placeholder="2.500,00" oninput="maskMoneyInput(this)">
               </div>
             </div>
-            <div style="display:flex;gap:10px;margin-bottom:24px">
+            <div class="cap-grid-3" style="margin-bottom:16px;grid-template-columns:2fr 1fr">
+              <div class="form-group">
+                <label class="form-label">Descrição <span style="opacity:.6;font-weight:400">(opcional)</span></label>
+                <input class="form-input" id="saldo-descricao" maxlength="160" placeholder="Ex.: Saldo remanescente da PF 2026PF000123">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Data</label>
+                <input class="form-input" id="saldo-data" type="date">
+              </div>
+            </div>
+            <div id="saldo-edit-banner" class="cx-alert cx-alert-info" style="display:none;margin:0 0 14px"><span>✎</span><div>Corrigindo o saldo <b></b>. O valor informado <b>substitui</b> o saldo atual deste registro.</div></div>
+            <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap">
               <button class="btn btn-teal" onclick="saveSaldo()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Cadastrar Saldo
+                <span id="btn-saldo-save-txt">Cadastrar Saldo</span>
               </button>
+              <button class="btn btn-ghost" id="btn-saldo-cancel-edit" style="display:none" onclick="cxSaldoCancelarEdicao()">Cancelar edição</button>
               <button class="btn btn-ghost" onclick="zerarTodosSaldos()">Zerar Todos os Saldos</button>
             </div>
 
+            <div id="saldo-conferencia" style="margin-bottom:22px"></div>
             <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.15em;color:var(--accent-teal);margin-bottom:12px">SALDOS CADASTRADOS</div>
             <div class="saldo-list" id="saldo-list"></div>
 
@@ -6937,12 +7203,14 @@ input.cap-date.form-input {
                 <div><div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em">Saldo Geral</div><div id="saldo-tot-geral" style="font-size:16px;font-weight:700;color:var(--text-primary)">R$ 0,00</div></div>
               </div>
             </div>
+            <div id="saldo-historico-proc"></div>
           </div>
         </div>
       </div>
 
       <div id="cap-tab-relatorios" class="cap-tab-content">
         <div class="stats-row" id="cap-report-cards" style="grid-template-columns:repeat(3,1fr)"></div>
+        <div class="cap-table-card" style="margin-bottom:16px"><div style="padding:18px 20px" id="cx-rel-main"></div></div>
         <div class="cap-table-card" style="margin-bottom:16px">
           <div class="cap-table-header"><div class="cap-table-title">Distribuição EXE × RAP</div></div>
           <div class="saldo-body" id="cap-pct-bar" style="padding:16px 20px"></div>
@@ -6954,17 +7222,6 @@ input.cap-date.form-input {
       </div>
 
       <div id="cap-tab-historico" class="cap-tab-content">
-        <!-- RELATÓRIO DE CICLOS (movido da aba Relatórios) -->
-        <div class="cap-table-card" style="margin-bottom:16px">
-          <div class="cap-table-header">
-            <div class="cap-table-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              Relatório por Ciclo
-            </div>
-            <div style="font-size:12px;color:var(--text-muted)">Consolidação por fonte/período de cada ciclo encerrado</div>
-          </div>
-          <div style="padding:16px" id="cap-rel-ciclos"></div>
-        </div>
         <div class="cap-table-card">
           <div class="cap-table-header">
             <div class="cap-table-title">
@@ -8841,6 +9098,45 @@ input.cap-date.form-input {
     </div>
   </section>
 
+
+  <!-- COMPARADOR DE CPF/CNPJ -->
+  <section id="numera-cmp">
+    <div class="section-title"><span class="num">05</span><h2>COMPARADOR DE CPF/CNPJ</h2><div class="rule"></div></div>
+    <div class="cmp-grid">
+      <div class="card cmp-box">
+        <div class="cmp-box-head">
+          <div class="cmp-box-title"><span class="cmp-badge-list cmp-badge-a">A</span> Lista A</div>
+          <div class="cmp-tools">
+            <button type="button" class="btn" id="numera-cmpImpA">Importar TXT/Excel</button>
+            <button type="button" class="btn ghost" id="numera-cmpLimpA">Limpar</button>
+          </div>
+        </div>
+        <textarea class="cmp-ta" id="numera-cmpA" spellcheck="false" autocomplete="off" placeholder="Cole aqui a Lista A — um documento por linha (CPF ou CNPJ, com ou sem máscara).&#10;Também aceita importar .txt, .csv ou .xlsx."></textarea>
+        <input type="file" class="cmp-hidden-file" id="numera-cmpFileA" accept=".txt,.csv,.xlsx,.xls">
+        <div class="cmp-info" id="numera-cmpInfoA">Lista vazia.</div>
+      </div>
+      <div class="card cmp-box">
+        <div class="cmp-box-head">
+          <div class="cmp-box-title"><span class="cmp-badge-list cmp-badge-b">B</span> Lista B</div>
+          <div class="cmp-tools">
+            <button type="button" class="btn" id="numera-cmpImpB">Importar TXT/Excel</button>
+            <button type="button" class="btn ghost" id="numera-cmpLimpB">Limpar</button>
+          </div>
+        </div>
+        <textarea class="cmp-ta" id="numera-cmpB" spellcheck="false" autocomplete="off" placeholder="Cole aqui a Lista B — um documento por linha (CPF ou CNPJ, com ou sem máscara).&#10;Também aceita importar .txt, .csv ou .xlsx."></textarea>
+        <input type="file" class="cmp-hidden-file" id="numera-cmpFileB" accept=".txt,.csv,.xlsx,.xls">
+        <div class="cmp-info" id="numera-cmpInfoB">Lista vazia.</div>
+      </div>
+    </div>
+    <div class="cmp-actions">
+      <button type="button" class="btn cmp-go" id="numera-cmpGo">COMPARAR LISTAS</button>
+      <label class="checkbox-opt" style="margin:0"><input type="checkbox" id="numera-cmpPos"><span>Comparar também por posição (modo complementar)</span></label>
+      <button type="button" class="btn" id="numera-cmpSwap" title="Trocar o conteúdo das listas A e B">⇄ Inverter A/B</button>
+      <button type="button" class="btn ghost" id="numera-cmpClearAll">Limpar tudo</button>
+    </div>
+    <div class="cmp-ocr-note">A comparação é feita pelo <b>conteúdo</b> (somente dígitos, zeros à esquerda preservados), independentemente da ordem. A validação dos dígitos verificadores é apenas informativa — nenhum documento é excluído por ela. Texto sem formato de CPF/CNPJ (≠ 11 ou 14 dígitos) é listado em “Inválidos” e não entra na comparação.</div>
+    <div id="numera-cmpResult"></div>
+  </section>
 </main>
 
 <footer>NUMERA — processamento 100% local no navegador. Nenhum dado é enviado a servidores externos.</footer>
@@ -9184,6 +9480,19 @@ input.cap-date.form-input {
 
 <!-- TOAST CONTAINER -->
 
+<div class="modal-overlay" id="modal-cap-saldo-proc">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:12px"><div class="cx-modal-ico">✓</div><div><div class="modal-title">Saldo processado</div><div class="modal-subtitle">Dedução aplicada no fechamento do ciclo</div></div></div>
+      <button class="modal-close" onclick="closeModal('modal-cap-saldo-proc')">✕</button>
+    </div>
+    <div class="modal-body" id="cap-saldo-proc-body"></div>
+    <div style="padding:0 24px 20px;display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-cap-saldo-proc');setCapTab('saldos')">Ver aba Saldo</button>
+      <button class="btn btn-teal" onclick="closeModal('modal-cap-saldo-proc')">Entendi</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-cap-detalhes">
   <div class="modal wide">
     <div class="modal-header"><div><div class="modal-title">Detalhes da Conta</div><div class="modal-subtitle">Histórico, timeline e informações completas</div></div><button class="modal-close" onclick="closeModal('modal-cap-detalhes')">✕</button></div>
@@ -10178,6 +10487,1093 @@ function resetCapForm(){
   const badgeEl=document.getElementById('cap-edit-badge');
   if(badgeEl){ badgeEl.textContent='NOVO REGISTRO'; badgeEl.className='btn-novo-registro'; }
 }
+
+/* ═══════════ EVOLUÇÃO CONTAS A PAGAR (PROMPT MASTER) ═══════════ */
+/* ============================================================
+   EVOLUÇÃO CONTAS A PAGAR — SISMINT
+   Controle de solicitações financeiras, desmarcação, mini dashboard,
+   saldos a deduzir, relatório de disponíveis e histórico por ciclo.
+
+   FONTE LÓGICA ÚNICA (dashboard · tabela · relatório · histórico · PDF):
+     capStatusSolic(c)      → status de uma conta (disponivel | solicitado | desmarcado | pago)
+     capApta(c)/capAptos()  → contas aptas a entrar numa NOVA solicitação
+     capSelecaoInfo()       → seleção atual separada em aptos / já solicitados / pagos
+     capDisponibilidade()   → agrupamento Fonte + EXE/RAP com saldo a deduzir
+     capCicloAtivoCalc(h)   → composição ATIVA de um ciclo (descontando desmarcados)
+
+   MODELO DE DADOS (tudo dentro das estruturas já persistidas/sincronizadas):
+     conta.cicloId          → ciclo cuja solicitação a inclui ATIVAMENTE (null = fora de solicitação)
+     conta.solicitacoes[]   → rastro: {cicloId, numero, cicloLabel, solicitadoEm, desmarcadoEm|null}
+     historico[ciclo]       → snapshot original imutável (rows/totalSolicitado/contas) +
+                              lancamentosDetalhes[] com {desmarcado, desmarcadoEm}, saldosDeduzidos[], devolucoes[]
+     capSaldos[].registros  → lançamentos de saldo informados (valor, descrição, data)
+     capSaldos[].processados→ saldos efetivamente deduzidos em cada fechamento de ciclo
+   ============================================================ */
+const CX_MSG_PAGO='Este lançamento já possui pagamento registrado e não pode ser desmarcado ou incluído em uma nova solicitação financeira.';
+const CX_MSG_SOLICITADO='Este lançamento já está incluído em uma solicitação financeira ativa e não pode ser solicitado novamente. Para torná-lo disponível, desmarque-o da solicitação (enquanto não estiver pago).';
+const CX_MSG_DESMARCADO='Lançamento desmarcado com sucesso. O registro voltou a ficar disponível para uma nova solicitação financeira e será atualizado nos relatórios e controles do ciclo.';
+const CX_MSG_SALDO_PROC='Saldo processado no fechamento do ciclo. Foi realizada a dedução dos saldos informados nos lançamentos disponíveis. Confira os valores por fonte de recursos e tipo de despesa.';
+
+function cxR2(n){ return Math.round((Number(n)||0)*100)/100; }
+function cxEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function cxFmtD(iso){ if(!iso) return '—'; const d=new Date(iso); return isNaN(d.getTime())?'—':d.toLocaleDateString('pt-BR'); }
+function cxFmtDT(iso){ if(!iso) return '—'; const d=new Date(iso); return isNaN(d.getTime())?'—':d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function cxFonteDesc(f){ const fo=fonteByCodigo(f); return fo&&fo.descricao&&fo.descricao!==f?fo.descricao:''; }
+function cxMsgPago(){ showToast('🔒 '+CX_MSG_PAGO,'error'); }
+function cxTipoTag(t){ return '<span class="'+(t==='EXE'?'cx-tag-exe':'cx-tag-rap')+'">'+cxEsc(t)+'</span>'; }
+function cxMoneyCell(v,cls){ const n=cxR2(v); return '<td class="cx-num '+(n===0?'cx-c-zero':(cls||''))+'">'+capMoney(n)+'</td>'; }
+
+/* ── STATUS / ELEGIBILIDADE ── */
+function capStatusSolic(c){
+  if(!c) return 'disponivel';
+  if(c.pago==='sim') return 'pago';
+  if(c.cicloId) return 'solicitado';
+  if((c.solicitacoes||[]).some(s=>s&&s.desmarcadoEm)) return 'desmarcado';
+  return 'disponivel';
+}
+function capApta(c){ return !!c && !c.cicloId && c.pago!=='sim'; }
+function capAptos(){ return (State.capContas||[]).filter(capApta); }
+
+/* Seleção atual separada em: aptos (entram na solicitação), solicitados e pagos (ignorados) */
+function capSelecaoInfo(){
+  const ids=State.capSelecionados?Array.from(State.capSelecionados):[];
+  const byId=new Map((State.capContas||[]).map(c=>[c.id,c]));
+  const aptos=[],solicitados=[],pagos=[];
+  ids.forEach(id=>{
+    const c=byId.get(id); if(!c) return;
+    if(c.pago==='sim') pagos.push(c);
+    else if(c.cicloId) solicitados.push(c);
+    else aptos.push(c);
+  });
+  return {aptos,solicitados,pagos};
+}
+function capResumoSelecao(contas){
+  const f={}; let total=0,exe=0,rap=0,qExe=0,qRap=0;
+  contas.forEach(c=>{
+    const v=Number(c.valor)||0; total+=v;
+    const r=f[c.fonte]||(f[c.fonte]={fonte:c.fonte,exe:0,rap:0,qtd:0});
+    r.qtd++;
+    if(c.tipo==='EXE'){ exe+=v; qExe++; r.exe+=v; } else { rap+=v; qRap++; r.rap+=v; }
+  });
+  const fontes=Object.values(f).map(r=>({...r,exe:cxR2(r.exe),rap:cxR2(r.rap),total:cxR2(r.exe+r.rap)}))
+    .sort((a,b)=>String(a.fonte).localeCompare(String(b.fonte)));
+  return {total:cxR2(total),exe:cxR2(exe),rap:cxR2(rap),qtd:contas.length,qExe,qRap,fontes};
+}
+
+/* Disponibilidade por Fonte + EXE/RAP, com dedução do saldo informado (nunca mistura fontes nem EXE/RAP) */
+function capDisponibilidade(){
+  const m={};
+  const get=(tipo,fonte)=>m[tipo+'|'+fonte]||(m[tipo+'|'+fonte]={tipo,fonte,qtd:0,bruto:0,saldo:0,desmarcados:0,valorDesmarcados:0});
+  capAptos().forEach(c=>{
+    const r=get(c.tipo,c.fonte);
+    r.qtd++; r.bruto=cxR2(r.bruto+(Number(c.valor)||0));
+    if(capStatusSolic(c)==='desmarcado'){ r.desmarcados++; r.valorDesmarcados=cxR2(r.valorDesmarcados+(Number(c.valor)||0)); }
+  });
+  (State.capSaldos||[]).forEach(s=>{
+    const v=Number(s.valor)||0; if(v===0) return;
+    const r=get(s.tipo,s.fonte); r.saldo=cxR2(r.saldo+v);
+  });
+  return Object.values(m).map(r=>{
+    const saldoPos=Math.max(0,r.saldo);
+    const deducao=cxR2(Math.min(saldoPos,r.bruto));
+    return {...r,deducao,disponivel:cxR2(r.bruto-deducao),excesso:cxR2(Math.max(0,saldoPos-r.bruto)),saldoNegativo:r.saldo<0};
+  }).sort((a,b)=>String(a.fonte).localeCompare(String(b.fonte))||(a.tipo===b.tipo?0:(a.tipo==='EXE'?-1:1)));
+}
+
+/* ── CICLO: rótulo, número, composição ativa ── */
+function capCicloInicioISO(){
+  if(State.capCicloInicioAt) return State.capCicloInicioAt;
+  // Regra do ciclo: começa na data do primeiro lançamento que o compõe
+  return capCurrentWeekContas().map(c=>c.createdAt).filter(Boolean).sort()[0]||null;
+}
+function capCicloLabelAtual(){
+  return State.capCicloLabel||('Iniciado em '+new Date(capCicloInicioISO()||Date.now()).toLocaleDateString('pt-BR'));
+}
+function capHistNumero(h){
+  if(h&&h.numero) return h.numero;
+  const i=(State.capHistorico||[]).indexOf(h);
+  return i>=0?(State.capHistorico.length-i):'?';
+}
+function cxDetalheDeConta(c,solicitadoEm){
+  return {
+    id:c.id, tipo:c.tipo, classe:c.classe||'', fonte:c.fonte, documento:c.documento,
+    fornecedor:c.fornecedor, docFornecedor:c.docFornecedor, valor:c.valor, pago:c.pago, situacao:c.situacao,
+    processoAdmin:c.processoAdmin||'',
+    dataSolicitacaoOriginal:c.dataSolicitacao, dataPagamentoOriginal:c.dataPagamento,
+    solicitadoEm:solicitadoEm||null, desmarcado:false, desmarcadoEm:null
+  };
+}
+function capEnsureDetalhes(h){
+  if(Array.isArray(h.lancamentosDetalhes)) return;
+  h.lancamentosDetalhes=(State.capContas||[]).filter(c=>c.cicloId===h.id).map(c=>cxDetalheDeConta(c,h.finalizadoEm));
+}
+/* Composição ATIVA do ciclo. O snapshot original (h.rows, h.totalSolicitado, h.contas) nunca é alterado:
+   os valores ativos são recalculados a partir dos lançamentos não desmarcados. A dedução de saldo original
+   é mantida e limitada ao bruto ativo (o excedente é devolvido ao controle de saldos na desmarcação). */
+function capCicloAtivoCalc(h){
+  const orig=Array.isArray(h.rows)?h.rows:[];
+  const det=Array.isArray(h.lancamentosDetalhes)?h.lancamentosDetalhes:null;
+  let ativos=[],desmarcados=[],rows=[];
+  if(det){
+    ativos=det.filter(l=>!l.desmarcado);
+    desmarcados=det.filter(l=>l.desmarcado);
+    const g={};
+    ativos.forEach(l=>{
+      const k=l.tipo+'|'+l.fonte;
+      const r=g[k]||(g[k]={tipo:l.tipo,fonte:l.fonte,qtd:0,bruto:0});
+      r.qtd++; r.bruto=cxR2(r.bruto+(Number(l.valor)||0));
+    });
+    rows=Object.values(g).map(r=>{
+      const o=orig.find(x=>x.tipo===r.tipo&&x.fonte===r.fonte)||{};
+      const abatOrig=cxR2(o.abatido);
+      const abatido=cxR2(Math.min(abatOrig,r.bruto));
+      return {...r,abatido,solicitar:cxR2(Math.max(0,r.bruto-abatido)),abatidoOriginal:abatOrig,codigo:o.codigo||''};
+    });
+  } else {
+    rows=orig.map(r=>({tipo:r.tipo,fonte:r.fonte,qtd:Array.isArray(r.lancamentos)?r.lancamentos.length:0,bruto:cxR2(r.bruto),abatido:cxR2(r.abatido),solicitar:cxR2(r.solicitar),abatidoOriginal:cxR2(r.abatido),codigo:r.codigo||''}));
+  }
+  rows.sort((a,b)=>String(a.fonte).localeCompare(String(b.fonte))||(a.tipo===b.tipo?0:(a.tipo==='EXE'?-1:1)));
+  const sum=(arr,k)=>cxR2(arr.reduce((a,x)=>a+(Number(x[k])||0),0));
+  const exeRows=rows.filter(r=>r.tipo==='EXE'), rapRows=rows.filter(r=>r.tipo==='RAP');
+  const fontes=[...new Set(rows.map(r=>r.fonte))].map(f=>{
+    const fr=rows.filter(r=>r.fonte===f);
+    const ex=fr.find(r=>r.tipo==='EXE'), rp=fr.find(r=>r.tipo==='RAP');
+    return {fonte:f,exe:ex?ex.solicitar:0,rap:rp?rp.solicitar:0,exeBruto:ex?ex.bruto:0,rapBruto:rp?rp.bruto:0,
+      bruto:sum(fr,'bruto'),abatido:sum(fr,'abatido'),solicitar:sum(fr,'solicitar')};
+  });
+  return {
+    rows,fontes,ativos,desmarcados,
+    qtd:det?ativos.length:(Number(h.contas)||0),
+    bruto:sum(rows,'bruto'),abatido:sum(rows,'abatido'),solicitar:sum(rows,'solicitar'),
+    exe:{bruto:sum(exeRows,'bruto'),solicitar:sum(exeRows,'solicitar')},
+    rap:{bruto:sum(rapRows,'bruto'),solicitar:sum(rapRows,'solicitar')}
+  };
+}
+
+/* ── PERSISTÊNCIA VERIFICADA (a interface só confirma o que foi efetivamente gravado) ── */
+function capSnapshot(){
+  return JSON.stringify({
+    capContas:State.capContas, capSaldos:State.capSaldos, capHistorico:State.capHistorico,
+    capRelatoriosCiclos:State.capRelatoriosCiclos||[], capCicloLabel:State.capCicloLabel||'', capCicloInicioAt:State.capCicloInicioAt||null
+  });
+}
+function capRestore(snap){
+  try{
+    const o=JSON.parse(snap);
+    State.capContas=o.capContas; State.capSaldos=o.capSaldos; State.capHistorico=o.capHistorico;
+    State.capRelatoriosCiclos=o.capRelatoriosCiclos; State.capCicloLabel=o.capCicloLabel; State.capCicloInicioAt=o.capCicloInicioAt;
+    capPersistVerificado();
+  }catch(e){ console.error('[CAP] falha ao restaurar estado',e); }
+}
+function capPersistVerificado(){
+  try{
+    const set=(k,v)=>localStorage.setItem('sigde_'+k,JSON.stringify(v));
+    set('capContas',State.capContas); set('capSaldos',State.capSaldos); set('capHistorico',State.capHistorico);
+    set('capRelatoriosCiclos',State.capRelatoriosCiclos||[]);
+    set('capCicloLabel',State.capCicloLabel||''); set('capCicloInicioAt',State.capCicloInicioAt||null);
+    const chk=JSON.parse(localStorage.getItem('sigde_capContas')||'null');
+    const chkH=JSON.parse(localStorage.getItem('sigde_capHistorico')||'null');
+    return Array.isArray(chk)&&chk.length===State.capContas.length&&Array.isArray(chkH)&&chkH.length===State.capHistorico.length;
+  }catch(e){ console.error('[CAP] falha de persistência',e); return false; }
+}
+function capFalhaPersistencia(snap,acao){
+  capRestore(snap);
+  renderFinanceiro();
+  showToast('⛔ Não foi possível gravar '+acao+' (armazenamento do navegador cheio ou indisponível). Nada foi alterado. Exporte um backup, libere espaço e tente novamente.','error');
+}
+
+/* ── DESMARCAR LANÇAMENTO SOLICITADO ── */
+function desmarcarLancamento(id){
+  const c=(State.capContas||[]).find(x=>x.id===id);
+  if(!c){ showToast('Lançamento não encontrado.','error'); return; }
+  if(c.pago==='sim'){ cxMsgPago(); return; }
+  if(!c.cicloId){ showToast('Este lançamento não está incluído em nenhuma solicitação ativa.','info'); return; }
+  const h=(State.capHistorico||[]).find(x=>x.id===c.cicloId);
+  const numero=h?capHistNumero(h):'?';
+  if(!confirm('Desmarcar o lançamento '+c.documento+' ('+capMoney(c.valor)+') da solicitação do Ciclo '+numero+'?\n\n'+
+    '• Ele volta a ficar disponível para uma nova solicitação financeira\n'+
+    '• Volta a aparecer na aba Relatórios\n'+
+    '• Sai da composição ativa do ciclo (a solicitação original fica preservada no histórico)\n'+
+    '• Dashboards, relatórios e totais do ciclo são recalculados\n\nContinuar?')) return;
+
+  const snap=capSnapshot();
+  const agora=new Date().toISOString();
+  const cicloIdAnt=c.cicloId;
+  let devolvido=0;
+  try{
+    if(h){
+      capEnsureDetalhes(h);
+      const antes=capCicloAtivoCalc(h);
+      const det=h.lancamentosDetalhes.find(l=>l.id===c.id&&!l.desmarcado);
+      if(det){ det.desmarcado=true; det.desmarcadoEm=agora; }
+      const depois=capCicloAtivoCalc(h);
+      const ra=antes.rows.find(r=>r.tipo===c.tipo&&r.fonte===c.fonte);
+      const rd=depois.rows.find(r=>r.tipo===c.tipo&&r.fonte===c.fonte);
+      devolvido=cxR2((ra?ra.abatido:0)-(rd?rd.abatido:0));
+      if(devolvido>0){
+        // A dedução de saldo que deixou de ser necessária volta ao controle de saldos (sem perda silenciosa)
+        const key=c.tipo+'_'+c.fonte;
+        let s=State.capSaldos.find(x=>x.key===key);
+        if(!s){ s={id:capId('saldo'),key,tipo:c.tipo,fonte:c.fonte,valor:0,historico:[],registros:[],processados:[]}; State.capSaldos.push(s); }
+        const antesS=s.valor;
+        s.valor=cxR2((Number(s.valor)||0)+devolvido);
+        if(!s.historico) s.historico=[];
+        s.historico.push({at:agora,msg:'Devolução por desmarcação de '+c.documento+' (Ciclo '+numero+'): +'+capMoney(devolvido)+' | saldo anterior: '+capMoney(antesS)});
+        if(!h.devolucoes) h.devolucoes=[];
+        h.devolucoes.push({at:agora,contaId:c.id,documento:c.documento,tipo:c.tipo,fonte:c.fonte,valor:devolvido});
+      }
+      h.status=depois.qtd===0?'sem_ativos':'parcial';
+    }
+    if(!c.solicitacoes) c.solicitacoes=[];
+    const ativa=[...c.solicitacoes].reverse().find(s=>!s.desmarcadoEm&&s.cicloId===cicloIdAnt);
+    if(ativa) ativa.desmarcadoEm=agora;
+    else c.solicitacoes.push({cicloId:cicloIdAnt,numero:h?numero:null,cicloLabel:h?h.semana:'',solicitadoEm:h?h.finalizadoEm:null,desmarcadoEm:agora});
+    c.cicloId=null;
+    if(!c.historico) c.historico=[];
+    c.historico.push({at:agora,msg:'Desmarcado da solicitação do Ciclo '+numero+' — voltou a ficar disponível para nova solicitação'});
+  }catch(e){
+    console.error('[CAP] erro ao desmarcar',e);
+    capFalhaPersistencia(snap,'a desmarcação'); return;
+  }
+  if(!capPersistVerificado()){ capFalhaPersistencia(snap,'a desmarcação'); return; }
+  capAudit('LANÇAMENTO DESMARCADO',c.documento,{cicloId:cicloIdAnt,valor:c.valor,fonte:c.fonte,tipo:c.tipo},{cicloId:null,saldoDevolvido:devolvido});
+  capPersist();
+  renderFinanceiro();
+  showToast('✅ '+CX_MSG_DESMARCADO+(devolvido>0?' Saldo devolvido ao controle: '+capMoney(devolvido)+'.':''),'success');
+}
+
+
+/* ============================================================
+   ABA LANÇAMENTOS — seleção, mini dashboard, tabela com status, solicitação e fechamento
+   ============================================================ */
+function toggleSelectCap(id, el){
+  if(!State.capSelecionados) State.capSelecionados=new Set();
+  if(el.checked){
+    State.capSelecionados.add(id);
+    const c=State.capContas.find(x=>x.id===id);
+    if(c){
+      if(c.pago==='sim') showToast('ℹ️ Lançamento pago: '+CX_MSG_PAGO,'info');
+      else if(c.cicloId) showToast('ℹ️ '+CX_MSG_SOLICITADO,'info');
+    }
+  } else State.capSelecionados.delete(id);
+  updateCapSelectAllState();
+  updateCapBaixaLoteUI();
+}
+function cxLimparSelecao(){
+  if(State.capSelecionados) State.capSelecionados.clear();
+  renderCapTable();
+}
+function updateCapBaixaLoteUI(){
+  const countEl=document.getElementById('cap-baixa-lote-count');
+  if(countEl){
+    const qtd=State.capSelecionados?State.capSelecionados.size:0;
+    if(qtd>0){
+      const {aptos}=capSelecaoInfo();
+      const tot=aptos.reduce((a,c)=>a+(Number(c.valor)||0),0);
+      countEl.style.display='inline';
+      countEl.textContent=qtd+' selecionada(s) · '+aptos.length+' apta(s) p/ solicitar'+(aptos.length?' ('+capMoney(cxR2(tot))+')':'');
+    } else { countEl.style.display='none'; countEl.textContent=''; }
+  }
+  renderCapMiniDash();
+}
+
+/* ── MINI DASHBOARD: somente lançamentos selecionados E aptos ── */
+function renderCapMiniDash(){
+  const el=document.getElementById('cap-mini-dash'); if(!el) return;
+  const {aptos,solicitados,pagos}=capSelecaoInfo();
+  const ign=solicitados.length+pagos.length;
+  const partes=[]; if(solicitados.length) partes.push(solicitados.length+' já solicitado(s)'); if(pagos.length) partes.push(pagos.length+' pago(s)');
+  const aviso=ign?'<div class="cx-alert cx-alert-warn"><span>⚠️</span><div><b>'+ign+' lançamento(s) selecionado(s) ficam fora desta conferência</b> ('+partes.join(' · ')+'). Não podem ser solicitados novamente e serão ignorados em “Solicitar Financeiro” — a seleção segue válida apenas para a baixa em lote.</div></div>':'';
+  const icoDash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>';
+  const temSel=State.capSelecionados&&State.capSelecionados.size>0;
+  const head='<div class="cx-mini-head"><div class="cx-mini-title">'+icoDash+'Conferência da Solicitação <span class="cx-pill">somente selecionados aptos</span></div>'+
+    (temSel?'<button type="button" class="btn btn-ghost" style="font-size:11px;padding:6px 12px" onclick="cxLimparSelecao()">✕ Limpar seleção</button>':'')+'</div>';
+  if(!aptos.length){
+    el.innerHTML='<div class="cx-mini">'+head+'<div class="cx-empty">Nenhum lançamento apto selecionado. Marque na tabela abaixo os lançamentos que deseja solicitar para conferir os valores antes de acionar “Solicitar Financeiro”.</div>'+aviso+'</div>';
+    return;
+  }
+  const r=capResumoSelecao(aptos);
+  const icoMoney='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg>';
+  const icoExe='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>';
+  const icoRap='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>';
+  const icoQtd='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
+  const kpis='<div class="cx-kpis">'+
+    '<div class="cx-kpi cx-kpi-total"><div class="cx-kpi-lbl">'+icoMoney+'Total selecionado</div><div class="cx-kpi-val">'+capMoney(r.total)+'</div><div class="cx-kpi-sub">EXE + RAP, todas as fontes</div></div>'+
+    '<div class="cx-kpi cx-kpi-exe"><div class="cx-kpi-lbl">'+icoExe+'Total EXE</div><div class="cx-kpi-val">'+capMoney(r.exe)+'</div><div class="cx-kpi-sub">'+r.qExe+' lançamento(s) · Exercício</div></div>'+
+    '<div class="cx-kpi cx-kpi-rap"><div class="cx-kpi-lbl">'+icoRap+'Total RAP</div><div class="cx-kpi-val">'+capMoney(r.rap)+'</div><div class="cx-kpi-sub">'+r.qRap+' lançamento(s) · Restos a Pagar</div></div>'+
+    '<div class="cx-kpi cx-kpi-qtd"><div class="cx-kpi-lbl">'+icoQtd+'Lançamentos</div><div class="cx-kpi-val">'+r.qtd+'</div><div class="cx-kpi-sub">'+r.fontes.length+' fonte(s) de recursos</div></div>'+
+  '</div>';
+  const linhas=r.fontes.map(f=>{
+    const fo=fonteByCodigo(f.fonte);
+    const pe=f.total>0?Math.round(f.exe/f.total*100):0, pr=f.total>0?100-pe:0;
+    return '<tr><td><span class="fonte-dot" style="background:'+cxEsc(fo.cor)+'"></span> <span class="cx-mono" style="font-weight:800">'+cxEsc(f.fonte)+'</span> <span class="cx-muted" style="font-size:10.5px">· '+f.qtd+' lanç.</span></td>'+
+      cxMoneyCell(f.exe,'cx-c-exe')+cxMoneyCell(f.rap,'cx-c-rap')+'<td class="cx-num cx-c-tot">'+capMoney(f.total)+'</td>'+
+      '<td style="min-width:110px"><div class="cx-bar" title="EXE '+pe+'% · RAP '+pr+'%"><span class="cx-bar-exe" style="width:'+pe+'%"></span><span class="cx-bar-rap" style="width:'+pr+'%"></span></div></td></tr>';
+  }).join('');
+  const matriz='<div class="cx-scroll"><table class="cx-tbl"><thead><tr><th>Fonte de Recursos</th><th class="cx-num">EXE</th><th class="cx-num">RAP</th><th class="cx-num">Total</th><th>EXE × RAP</th></tr></thead><tbody>'+linhas+
+    '<tr class="cx-total"><td>Total</td>'+cxMoneyCell(r.exe,'cx-c-exe')+cxMoneyCell(r.rap,'cx-c-rap')+'<td class="cx-num cx-c-tot">'+capMoney(r.total)+'</td><td></td></tr></tbody></table></div>';
+  el.innerHTML='<div class="cx-mini">'+head+kpis+matriz+aviso+'</div>';
+}
+
+/* ── COLUNA CONTROLE (status da solicitação) ── */
+function cxControleCell(c,histMap){
+  const st=capStatusSolic(c);
+  const h=c.cicloId?histMap.get(c.cicloId):null;
+  const nCiclo=h?capHistNumero(h):null;
+  const sols=c.solicitacoes||[];
+  if(st==='pago'){
+    const lock=c.cicloId?'<button type="button" class="cx-act cx-act-lock cx-act-sm" onclick="cxMsgPago()" title="'+cxEsc(CX_MSG_PAGO)+'">🔒 Desmarcar</button>':'';
+    return '<div class="cx-ctl"><div class="cx-ctl-line"><span class="cx-st cx-st-pago" title="'+cxEsc(CX_MSG_PAGO)+'">🔒 Pago</span>'+(nCiclo?'<span class="cx-ciclo-tag">Ciclo '+nCiclo+'</span>':'')+'</div>'+lock+'</div>';
+  }
+  if(st==='solicitado'){
+    const at=sols.length?sols[sols.length-1].solicitadoEm:(h?h.finalizadoEm:null);
+    const tip='Incluído na solicitação do Ciclo '+(nCiclo||'?')+(at?' em '+cxFmtDT(at):'')+' · pendente de pagamento';
+    return '<div class="cx-ctl"><div class="cx-ctl-line"><span class="cx-st cx-st-sol" title="'+cxEsc(tip)+'">Solicitado</span><span class="cx-chip cx-chip-pend" title="Solicitado, mas ainda sem pagamento">Pendente</span></div>'+
+      '<div class="cx-ctl-line">'+(nCiclo?'<span class="cx-ciclo-tag">Ciclo '+nCiclo+'</span>':'')+'<button type="button" class="cx-act cx-act-sm" onclick="desmarcarLancamento(\''+c.id+'\')" title="Retirar da solicitação e torná-lo disponível novamente">↩ Desmarcar</button></div></div>';
+  }
+  if(st==='desmarcado'){
+    const ult=[...sols].reverse().find(s=>s.desmarcadoEm);
+    const tip='Desmarcado da solicitação '+(ult&&ult.numero?'do Ciclo '+ult.numero+' ':'')+'em '+cxFmtDT(ult?ult.desmarcadoEm:null)+' — disponível para nova solicitação';
+    return '<div class="cx-ctl"><div class="cx-ctl-line"><span class="cx-st cx-st-disp" title="'+cxEsc(tip)+'">Disponível</span><span class="cx-chip cx-chip-reab" title="'+cxEsc(tip)+'">↩ reaberto</span></div></div>';
+  }
+  return '<div class="cx-ctl"><div class="cx-ctl-line"><span class="cx-st cx-st-disp" title="Ainda não solicitado e apto para inclusão">Disponível</span></div></div>';
+}
+
+/* ── TABELA DE LANÇAMENTOS ── */
+function renderCapTable(){
+  const tb=document.getElementById('cap-table-body'); if(!tb) return;
+  const rows=getFilteredCapContas();
+  const per=20, pages=Math.max(1,Math.ceil(rows.length/per));
+  State.capPage=Math.min(State.capPage||1,pages);
+  const page=rows.slice((State.capPage-1)*per,State.capPage*per);
+  const histMap=new Map((State.capHistorico||[]).map(h=>[h.id,h]));
+  tb.innerHTML=page.length?page.map(c=>{
+    const f=fonteByCodigo(c.fonte);
+    const isFonteEspecial=c.fonte!=='1000000000';
+    const fonteColorStyle=isFonteEspecial?'color:'+f.cor+';font-weight:800':'';
+    const fonteNumStyle=isFonteEspecial?fonteColorStyle:'color:#ffffff;font-weight:800';
+    const st=capStatusSolic(c);
+    let rowStyle='';
+    if(st==='pago') rowStyle='background:rgba(20,184,166,0.07);box-shadow:inset 3px 0 0 rgba(148,163,184,.55)';
+    else if(st==='solicitado') rowStyle='background:rgba(59,130,246,0.07);box-shadow:inset 3px 0 0 #3b82f6';
+    else if(st==='desmarcado') rowStyle='box-shadow:inset 3px 0 0 rgba(34,197,94,.6)';
+    const isChecked=State.capSelecionados&&State.capSelecionados.has(c.id);
+    const chkCell='<td style="text-align:center"><input type="checkbox" class="cap-row-check" data-id="'+c.id+'" onchange="toggleSelectCap(\''+c.id+'\',this)" '+(isChecked?'checked':'')+'></td>';
+    return '<tr style="'+rowStyle+'">'+chkCell+'<td><span class="status-badge '+(c.tipo==='EXE'?'badge-exe':'badge-rap')+'">'+c.tipo+'</span></td><td>'+c.classe+'</td><td class="td-doc">'+capFormatDocDisplay(c.documento)+'</td><td class="td-fonte"><span class="fonte-dot" style="background:'+f.cor+'"></span> <strong style="'+fonteNumStyle+'">'+c.fonte+'</strong></td><td class="td-fornecedor" style="'+fonteColorStyle+'">'+c.fornecedor+'</td><td class="td-valor" style="'+fonteColorStyle+'">'+capMoney(c.valor)+'</td><td>'+capStatusBadge(c.pago)+'</td><td>'+cxControleCell(c,histMap)+'</td><td>'+capFmtDate(c.dataSolicitacao)+'</td><td>'+capFmtDate(c.dataPagamento)+'</td><td>'+capSituacaoBadge(c.situacao)+'</td><td><div class="row-actions"><button class="row-act-btn edit" onclick="editCapConta(\''+c.id+'\')">✎</button><button class="row-act-btn detail" onclick="detailCapConta(\''+c.id+'\')">i</button><button class="row-act-btn del" onclick="deleteCapConta(\''+c.id+'\')">×</button></div></td></tr>';
+  }).join(''):'<tr><td colspan="13"><div class="cap-empty">Nenhuma conta cadastrada.</div></td></tr>';
+  const info=document.getElementById('cap-pag-info'); if(info) info.textContent=rows.length+' registros | página '+State.capPage+' de '+pages;
+  const btns=document.getElementById('cap-pag-btns');
+  if(btns) btns.innerHTML='<button class="cap-pag-btn" onclick="State.capPage--;renderCapTable()" '+(State.capPage<=1?'disabled':'')+'>‹</button><button class="cap-pag-btn active">'+State.capPage+'</button><button class="cap-pag-btn" onclick="State.capPage++;renderCapTable()" '+(State.capPage>=pages?'disabled':'')+'>›</button>';
+  // Soma total do valor de TODOS os registros que atendem ao(s) filtro(s) ativo(s) — não só da página atual
+  const totalValor=rows.reduce((a,c)=>a+(Number(c.valor)||0),0);
+  const elTotalValor=document.getElementById('cap-filter-total-valor'); if(elTotalValor) elTotalValor.textContent=capMoney(totalValor);
+  const elTotalCount=document.getElementById('cap-filter-total-count'); if(elTotalCount) elTotalCount.textContent='('+rows.length+(rows.length===1?' registro':' registros')+')';
+  updateCapSelectAllState();
+  updateCapBaixaLoteUI();
+}
+
+/* Detalhe da conta: bloco de rastreio da solicitação financeira */
+function cxDetalheSolicHtml(c){
+  const st=capStatusSolic(c);
+  const lbl={disponivel:'Disponível',solicitado:'Solicitado (pendente de pagamento)',desmarcado:'Disponível (desmarcado de solicitação anterior)',pago:'Pago — indisponível para novas solicitações'}[st];
+  const sols=c.solicitacoes||[];
+  const linhas=sols.length?sols.map(s=>'<div class="rel-row"><span class="rel-label">'+(s.numero?'Ciclo '+s.numero:'Ciclo')+' '+(s.cicloLabel?'· '+cxEsc(s.cicloLabel):'')+'</span><span class="rel-val" style="font-size:11px;text-align:right">Solicitado em '+cxFmtDT(s.solicitadoEm)+(s.desmarcadoEm?'<br><span style="color:var(--accent-amber)">Desmarcado em '+cxFmtDT(s.desmarcadoEm)+'</span>':'<br><span style="color:#60a5fa">Vínculo ativo</span>')+'</span></div>').join(''):'<div class="rel-row"><span class="rel-label">Histórico</span><span class="rel-val">Nunca incluído em solicitação</span></div>';
+  return '<div class="rel-card" style="margin-bottom:16px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.15em;color:var(--accent-teal);margin-bottom:12px">Solicitação Financeira</div>'+
+    '<div class="rel-row"><span class="rel-label">Situação do controle</span><span class="rel-val">'+lbl+'</span></div>'+linhas+'</div>';
+}
+
+function deleteCapConta(id){
+  const c=State.capContas.find(x=>x.id===id);
+  if(c&&c.cicloId){ showToast('⛔ Este lançamento está incluído em uma solicitação financeira ativa. Desmarque-o da solicitação antes de excluir (se ainda não estiver pago).','error'); return; }
+  if(confirm('Excluir esta conta?')){
+    capAudit('CONTA EXCLUÍDA',c?.documento||id,c,null);
+    State.capContas=State.capContas.filter(x=>x.id!==id);
+    if(State.capSelecionados) State.capSelecionados.delete(id);
+    capPersist(); renderFinanceiro();
+  }
+}
+
+/* ============================================================
+   SOLICITAÇÃO FINANCEIRA E FECHAMENTO DO CICLO
+   ============================================================ */
+function solicitarFinanceiro(){
+  // Considera apenas os registros marcados na tabela (fechamento parcial)
+  const selecionados=State.capSelecionados?Array.from(State.capSelecionados):[];
+  if(!selecionados.length){showToast('Selecione pelo menos um lançamento.','error');return;}
+  const {aptos,solicitados,pagos}=capSelecaoInfo();
+  if(!aptos.length){
+    const msgs=[];
+    if(solicitados.length) msgs.push(solicitados.length+' lançamento(s) já incluído(s) em solicitação financeira ativa (desmarque-os para torná-los disponíveis)');
+    if(pagos.length) msgs.push(pagos.length+' lançamento(s) pago(s) — '+CX_MSG_PAGO);
+    showToast('⛔ Nenhum lançamento apto para solicitar. '+(msgs.length?msgs.join(' · '):'Os lançamentos selecionados não foram encontrados.'),'error');
+    return;
+  }
+  if(solicitados.length||pagos.length){
+    showToast('ℹ️ '+(solicitados.length+pagos.length)+' lançamento(s) selecionado(s) foram ignorados: '+[solicitados.length?solicitados.length+' já solicitado(s)':'',pagos.length?pagos.length+' pago(s)':''].filter(Boolean).join(' · ')+'. Seguem apenas os '+aptos.length+' apto(s).','info');
+  }
+  // Pergunta obrigatória sobre atualização das datas antes de prosseguir
+  State._capSolicitacaoPendente=aptos;
+  State._capSolicitacaoTotalPagosExcluidos=pagos.length;
+  State._capSolicitacaoSolicitadosExcluidos=solicitados.length;
+  openModal('modal-cap-prox-datas');
+}
+
+function finalizarCicloSemanal(){
+  if(!State._solicitacaoExecutada){
+    showToast('⛔ Execute primeiro "Solicitar Financeiro" para gerar a solicitação antes de encerrar o ciclo.','error');
+    return;
+  }
+  const rows=State._capPreviewSolicitacao||[];
+  // Encerramento parcial — apenas os lançamentos que fizeram parte desta solicitação
+  const idsFechamento=State._capSolicitacaoContaIds||[];
+  const contas=capCurrentWeekContas().filter(c=>idsFechamento.includes(c.id));
+  if(!rows.length&&!contas.length){ showToast('Sem dados para encerrar o ciclo.','error'); return; }
+
+  // ── INTEGRIDADE: a composição precisa ser idêntica à da solicitação gerada ──
+  const brutoRows=cxR2(rows.reduce((a,r)=>a+(Number(r.bruto)||0),0));
+  const brutoContas=cxR2(contas.reduce((a,c)=>a+(Number(c.valor)||0),0));
+  if(contas.length!==idsFechamento.length||contas.some(c=>c.pago==='sim')||brutoRows!==brutoContas){
+    showToast('⛔ A composição mudou desde que a solicitação foi gerada (lançamento já solicitado, pago, alterado ou removido). Feche esta janela e gere a solicitação novamente.','error');
+    return;
+  }
+  if(!confirm('Confirmar ENCERRAMENTO do ciclo?\n\nIsso irá:\n• Marcar os lançamentos como SOLICITADOS e vinculá-los a este ciclo\n• Arquivar o ciclo no Histórico Semanal\n• Deduzir os saldos informados (por Fonte + EXE/RAP)\n• Gerar o relatório do ciclo\n\nLançamentos ainda não pagos poderão ser desmarcados depois; lançamentos pagos nunca.'))return;
+
+  const id=capId('ciclo');
+  const cicloLabel=capCicloLabelAtual();
+  const atualizarDatasProximoCiclo=!!State._capAtualizarDatasProximoCiclo;
+  const agora=new Date().toISOString();
+  const numero=State.capHistorico.length+1;
+  const pfPendente=(State._pfNumeroPendente||'').trim();
+  const totalSolicitado=cxR2(rows.reduce((a,r)=>a+(Number(r.solicitar)||0),0));
+  const snap=capSnapshot();
+  const saldosDeduzidos=[];
+  let historicoEntry=null;
+
+  try{
+    // Saldos: deduz o valor processado (só uma vez), preserva histórico e zera o processado no controle ativo
+    rows.forEach(r=>{
+      const s=State.capSaldos.find(x=>x.key===r.tipo+'_'+r.fonte);
+      if(s){
+        const saldoAntes=Number(s.valor)||0;
+        s.valor=cxR2(r.saldoRestante);
+        if(!s.historico) s.historico=[];
+        s.historico.push({at:agora,msg:'Ciclo '+cicloLabel+': abatido '+capMoney(r.abatido)+' | saldo anterior: '+capMoney(saldoAntes)});
+        if(r.abatido>0){
+          if(!s.processados) s.processados=[];
+          s.processados.push({cicloId:id,numero,cicloLabel,at:agora,saldoAnterior:cxR2(saldoAntes),deduzido:cxR2(r.abatido),saldoRestante:s.valor});
+          saldosDeduzidos.push({tipo:r.tipo,fonte:r.fonte,saldoAnterior:cxR2(saldoAntes),deduzido:cxR2(r.abatido),saldoRestante:s.valor});
+        }
+      }
+    });
+
+    // Lançamentos: ficam SOLICITADOS e vinculados ao ciclo (rastro individual por lançamento)
+    contas.forEach(c=>{
+      c.cicloId=id;
+      if(!c.solicitacoes) c.solicitacoes=[];
+      c.solicitacoes.push({cicloId:id,numero,cicloLabel,solicitadoEm:agora,desmarcadoEm:null});
+      if(!c.historico) c.historico=[];
+      c.historico.push({at:agora,msg:'Solicitado financeiramente — incluído no Ciclo '+numero+' ('+cicloLabel+')'});
+    });
+
+    // Histórico: snapshot original imutável + composição por lançamento
+    historicoEntry={
+      id, numero,
+      semana:cicloLabel,
+      rows:rows.map(r=>({tipo:r.tipo,fonte:r.fonte,codigo:r.codigo||'',bruto:cxR2(r.bruto),abatido:cxR2(r.abatido),solicitar:cxR2(r.solicitar),saldoRestante:cxR2(r.saldoRestante)})),
+      totalSolicitado,
+      totalPago:cxR2(contas.filter(c=>c.pago==='sim').reduce((a,c)=>a+c.valor,0)),
+      contas:contas.length,
+      qtdOriginal:contas.length,
+      inicioEm:contas.map(c=>c.createdAt).filter(Boolean).sort()[0]||null,
+      finalizadoEm:agora,
+      status:'ativo',
+      numeroPF:pfPendente,
+      saldosDeduzidos,
+      devolucoes:[],
+      // Os lançamentos ORIGINAIS (State.capContas) nunca têm datas alteradas; apenas este registro histórico guarda as datas projetadas
+      atualizarDatasProximoCiclo:atualizarDatasProximoCiclo,
+      lancamentosDetalhes:contas.map(c=>({
+        ...cxDetalheDeConta(c,agora),
+        dataSolicitacaoProximoCiclo:atualizarDatasProximoCiclo?proximoDiaSemana(c.dataSolicitacao,1):(c.dataSolicitacao||''),
+        dataPagamentoProximoCiclo:atualizarDatasProximoCiclo?proximoDiaSemana(c.dataPagamento,2):(c.dataPagamento||'')
+      }))
+    };
+    State.capHistorico.unshift(historicoEntry);
+
+    if(!State.capRelatoriosCiclos) State.capRelatoriosCiclos=[];
+    State.capRelatoriosCiclos.unshift({
+      id, numero, cicloLabel, finalizadoEm:agora,
+      totalContas:contas.length,
+      totalSolicitado,
+      totalPago:historicoEntry.totalPago,
+      exeTotal:cxR2(rows.filter(r=>r.tipo==='EXE').reduce((a,r)=>a+r.solicitar,0)),
+      rapTotal:cxR2(rows.filter(r=>r.tipo==='RAP').reduce((a,r)=>a+r.solicitar,0)),
+      rows:rows.map(r=>({tipo:r.tipo,fonte:r.fonte,bruto:r.bruto,solicitar:r.solicitar,abatido:r.abatido})),
+      numeroPF:pfPendente
+    });
+
+    // Só encerra o rótulo do ciclo se não restar nenhum lançamento em aberto
+    const aindaHaContasAbertas=capCurrentWeekContas().length>0;
+    if(!aindaHaContasAbertas){ State.capCicloLabel=''; State.capCicloInicioAt=null; }
+    historicoEntry._aindaAbertas=aindaHaContasAbertas;
+  }catch(e){
+    console.error('[CAP] erro ao encerrar ciclo',e);
+    capFalhaPersistencia(snap,'o encerramento do ciclo'); return;
+  }
+  const aindaHaContasAbertas=historicoEntry._aindaAbertas; delete historicoEntry._aindaAbertas;
+
+  // Persiste ANTES de confirmar qualquer coisa na interface
+  if(!capPersistVerificado()){ capFalhaPersistencia(snap,'o encerramento do ciclo'); return; }
+
+  capAudit('CICLO ENCERRADO (PARCIAL)', cicloLabel, {contas:contas.map(c=>c.id),saldos:rows.map(r=>({tipo:r.tipo,fonte:r.fonte,saldoAnterior:cxR2((Number(r.abatido)||0)+(Number(r.saldoRestante)||0))}))}, {
+    cicloId:id, numero, totalContas:contas.length, totalSolicitado, numeroPF:pfPendente, restamLancamentosAbertos:aindaHaContasAbertas, saldosDeduzidos
+  });
+
+  // Reset do estado transitório da solicitação
+  State._solicitacaoExecutada=false;
+  State._capPreviewSolicitacao=[];
+  State._pfNumeroPendente='';
+  State._capSolicitacaoContaIds=[];
+  State._capSolicitacaoPendente=[];
+  State._capAtualizarDatasProximoCiclo=null;
+  State._capSolicitacaoTotalPagosExcluidos=0;
+  State._capSolicitacaoSolicitadosExcluidos=0;
+  // Remove da seleção apenas os lançamentos efetivamente fechados nesta solicitação
+  if(State.capSelecionados){ idsFechamento.forEach(cid=>State.capSelecionados.delete(cid)); }
+
+  capPersist();
+  const btnNovoCiclo=document.getElementById('btn-novo-ciclo');
+  if(btnNovoCiclo) btnNovoCiclo.style.display=(!aindaHaContasAbertas&&State.capHistorico.length>0)?'inline-flex':'none';
+  closeModal('modal-cap-solicitacao');
+  renderFinanceiro();
+  showToast(aindaHaContasAbertas
+    ?'✅ Solicitação encerrada! '+contas.length+' lançamento(s) marcado(s) como SOLICITADO(S). Os demais seguem disponíveis no ciclo aberto.'
+    :'✅ Ciclo encerrado! Lançamentos marcados como SOLICITADOS. Clique em "Abrir Novo Ciclo" para continuar.','success');
+  if(saldosDeduzidos.length) cxMostrarAlertaSaldoProcessado(saldosDeduzidos,cicloLabel,numero);
+}
+
+function cxMostrarAlertaSaldoProcessado(lista,cicloLabel,numero){
+  const body=document.getElementById('cap-saldo-proc-body'); if(!body) return;
+  const total=cxR2(lista.reduce((a,x)=>a+x.deduzido,0));
+  body.innerHTML='<div class="cx-alert cx-alert-ok" style="margin-top:0"><span>✅</span><div>'+cxEsc(CX_MSG_SALDO_PROC)+'</div></div>'+
+    '<div style="font-size:11px;color:var(--text-secondary);margin:12px 0 8px">Ciclo '+numero+' · '+cxEsc(cicloLabel)+'</div>'+
+    '<div class="cx-scroll"><table class="cx-tbl"><thead><tr><th>Fonte</th><th>Tipo</th><th class="cx-num">Saldo anterior</th><th class="cx-num">Deduzido</th><th class="cx-num">Saldo remanescente</th></tr></thead><tbody>'+
+    lista.map(x=>'<tr><td><span class="fonte-dot" style="background:'+cxEsc(fonteByCodigo(x.fonte).cor)+'"></span> <span class="cx-mono" style="font-weight:800">'+cxEsc(x.fonte)+'</span></td><td>'+cxTipoTag(x.tipo)+'</td>'+
+      '<td class="cx-num">'+capMoney(x.saldoAnterior)+'</td><td class="cx-num" style="color:#fbbf24;font-weight:800">− '+capMoney(x.deduzido)+'</td><td class="cx-num">'+capMoney(x.saldoRestante)+'</td></tr>').join('')+
+    '<tr class="cx-total"><td colspan="3">Total deduzido neste fechamento</td><td class="cx-num" style="color:#fbbf24">− '+capMoney(total)+'</td><td></td></tr></tbody></table></div>';
+  openModal('modal-cap-saldo-proc');
+}
+
+
+/* ============================================================
+   ABA SALDO — cadastro por Fonte + Tipo (EXE/RAP), conferência, histórico
+   ============================================================ */
+function cxSaldoCancelarEdicao(silent){
+  State._saldoEditId=null;
+  ['saldo-fonte','saldo-valor','saldo-descricao'].forEach(i=>{const e=document.getElementById(i); if(e) e.value='';});
+  const d=document.getElementById('saldo-data'); if(d) d.value=new Date().toISOString().slice(0,10);
+  const b=document.getElementById('btn-saldo-cancel-edit'); if(b) b.style.display='none';
+  const t=document.getElementById('btn-saldo-save-txt'); if(t) t.textContent='Cadastrar Saldo';
+  const ban=document.getElementById('saldo-edit-banner'); if(ban) ban.style.display='none';
+  if(!silent) showToast('Edição de saldo cancelada.','info');
+}
+
+function saveSaldo(){
+  const tipo=(document.getElementById('saldo-tipo').value||'').trim();
+  const fonte=document.getElementById('saldo-fonte').value.trim();
+  const valor=cxR2(parseMoneyBR(document.getElementById('saldo-valor').value));
+  const descricao=((document.getElementById('saldo-descricao')||{}).value||'').trim();
+  const dataEl=document.getElementById('saldo-data');
+  const data=(dataEl&&dataEl.value)||new Date().toISOString().slice(0,10);
+  // ── Validações ──
+  if(tipo!=='EXE'&&tipo!=='RAP'){showToast('Selecione o tipo do saldo (EXE ou RAP).','error');return;}
+  if(!fonte){showToast('Informe a Fonte de Recursos.','error');return;}
+  if(!/^[0-9A-Za-z.\-]+$/.test(fonte)){showToast('A Fonte contém caracteres inválidos.','error');return;}
+  if(!(valor>0)){showToast('Informe um valor maior que zero.','error');return;}
+  if(isNaN(new Date(data+'T12:00:00').getTime())){showToast('Informe uma data válida.','error');return;}
+  const fonteObj=fonteByCodigo(fonte);
+  if(!fonteObj||!fonteObj.codigo){
+    if(!confirm('⚠️ Fonte "'+fonte+'" não encontrada no cadastro. Deseja cadastrar o saldo mesmo assim?'))return;
+  }
+  const key=tipo+'_'+fonte;
+  const editId=State._saldoEditId||null;
+  let old=State.capSaldos.find(s=>s.key===key);
+  const editando=editId?State.capSaldos.find(s=>s.id===editId):null;
+  if(editando&&old&&old.id!==editando.id){
+    showToast('⛔ Já existe saldo para '+tipo+' · Fonte '+fonte+'. Edite aquele registro ou mantenha tipo/fonte originais.','error'); return;
+  }
+  // Valor resultante e alerta de excesso em relação ao disponível para solicitação
+  const base=editando||old;
+  const valAntes=cxR2(base?base.valor:0);
+  const novoTotal=editando?valor:cxR2(valAntes+valor);
+  const disp=capDisponibilidade().find(d=>d.tipo===tipo&&String(d.fonte)===String(fonte));
+  const bruto=disp?disp.bruto:0;
+  if(novoTotal>bruto){
+    const msg=bruto>0
+      ?'⚠️ O saldo total de '+capMoney(novoTotal)+' (Fonte '+fonte+' · '+tipo+') EXCEDE o valor disponível para solicitação ('+capMoney(bruto)+').\n\nNa solicitação será deduzido apenas até o limite disponível; o excedente de '+capMoney(cxR2(novoTotal-bruto))+' permanecerá como saldo para os próximos ciclos.\n\nConfirmar cadastro?'
+      :'⚠️ Não há lançamentos disponíveis em '+tipo+' · Fonte '+fonte+' no momento. O saldo ficará guardado e só será deduzido quando houver lançamentos aptos nessa combinação.\n\nConfirmar cadastro?';
+    if(!confirm(msg)) return;
+  }
+  const snap=capSnapshot();
+  const agora=new Date().toISOString();
+  try{
+    let alvo=base;
+    if(editando){
+      editando.tipo=tipo; editando.fonte=fonte; editando.key=key; editando.valor=valor;
+      if(!editando.historico) editando.historico=[];
+      editando.historico.push({at:agora,msg:'Saldo corrigido: '+capMoney(valAntes)+' → '+capMoney(valor)+(descricao?' · '+descricao:'')});
+    } else if(old){
+      old.valor=novoTotal;
+      if(!old.historico) old.historico=[];
+      old.historico.push({at:agora,msg:'Acréscimo de '+capMoney(valor)+' (saldo anterior '+capMoney(valAntes)+')'+(descricao?' · '+descricao:'')});
+    } else {
+      alvo={id:capId('saldo'),key,tipo,fonte,valor,historico:[{at:agora,msg:'Saldo cadastrado: '+capMoney(valor)+(descricao?' · '+descricao:'')}]};
+      State.capSaldos.push(alvo);
+    }
+    if(!alvo.entradas) alvo.entradas=[];
+    alvo.entradas.push({at:agora,data,valor,descricao,acao:editando?'correcao':'cadastro'});
+  }catch(e){ console.error('[CAP] saveSaldo',e); capFalhaPersistencia(snap,'o cadastro do saldo'); return; }
+  // Persiste ANTES de confirmar na interface
+  if(!capPersistVerificado()){ capFalhaPersistencia(snap,'o cadastro do saldo'); return; }
+  capAudit(editando?'SALDO CORRIGIDO':'SALDO CADASTRADO',fonte+' ('+tipo+')',{valor:valAntes},{valor:novoTotal,descricao,data});
+  cxSaldoCancelarEdicao(true);
+  capPersist(); renderFinanceiro();
+  showToast(editando?'Saldo corrigido.':'Saldo cadastrado.','success');
+}
+
+function renderSaldos(){
+  const el=document.getElementById('saldo-list');
+  if(!el)return;
+  const confEl=document.getElementById('saldo-conferencia');
+  const procEl=document.getElementById('saldo-historico-proc');
+  const dataEl=document.getElementById('saldo-data');
+  if(dataEl&&!dataEl.value) dataEl.value=new Date().toISOString().slice(0,10);
+  const tots=document.getElementById('saldo-totals');
+
+  if(!State.capSaldos.length){
+    el.innerHTML='<div class="cap-empty">Nenhum saldo cadastrado.</div>';
+    if(tots)tots.style.display='none';
+    if(confEl) confEl.innerHTML='';
+  } else {
+    el.innerHTML=State.capSaldos.map(s=>{
+      const f=fonteByCodigo(s.fonte);
+      const isNegativo=s.valor<0;
+      const ult=(s.entradas&&s.entradas.length)?s.entradas[s.entradas.length-1]:null;
+      const meta=ult?('<div style="font-size:10px;color:var(--text-muted);margin-top:2px">Último lançamento: '+cxFmtD(ult.data?ult.data+'T12:00:00':ult.at)+(ult.descricao?' · '+cxEsc(ult.descricao):'')+'</div>'):'';
+      return '<div class="saldo-item" style="'+(isNegativo?'border-color:rgba(244,63,94,0.4);background:rgba(244,63,94,0.04)':(s.valor===0?'opacity:.6':''))+'">' +
+        '<div class="saldo-item-left"><span class="status-badge '+(s.tipo==='EXE'?'badge-exe':'badge-rap')+'">'+s.tipo+'</span><span class="fonte-dot" style="background:'+f.cor+'"></span><div>' +
+        '<div class="saldo-item-fonte" style="font-weight:700;color:var(--accent-amber)">'+cxEsc(s.fonte)+'</div>' +
+        '<div style="font-size:10px;color:var(--text-secondary)">'+cxEsc(f.descricao||s.fonte)+' · Cód: '+cxEsc(f.codsol||'—')+'</div>'+meta+
+        '</div></div>' +
+        '<div class="saldo-item-right">' +
+        (isNegativo?'<span style="font-size:11px;color:var(--accent-rose);font-weight:700">⚠️ SALDO NEGATIVO</span>':'') +
+        '<span class="saldo-item-val" style="color:'+(isNegativo?'var(--accent-rose)':'var(--accent-green)')+'">'+capMoney(s.valor)+'</span>' +
+        '<button class="row-act-btn edit" title="Corrigir saldo" onclick="editSaldo(\''+s.id+'\')">✎</button>' +
+        '<button class="row-act-btn del" title="Excluir saldo" onclick="deleteSaldo(\''+s.id+'\')">×</button>' +
+        '</div></div>';
+    }).join('');
+    if(tots){
+      tots.style.display='block';
+      const exeT=State.capSaldos.filter(s=>s.tipo==='EXE').reduce((a,s)=>a+s.valor,0);
+      const rapT=State.capSaldos.filter(s=>s.tipo==='RAP').reduce((a,s)=>a+s.valor,0);
+      document.getElementById('saldo-tot-exe').textContent=capMoney(exeT);
+      document.getElementById('saldo-tot-rap').textContent=capMoney(rapT);
+      document.getElementById('saldo-tot-geral').textContent=capMoney(exeT+rapT);
+    }
+    // ── Conferência: saldo × lançamentos disponíveis (Fonte + EXE/RAP) ──
+    if(confEl){
+      const disp=capDisponibilidade();
+      const temExcesso=disp.some(d=>d.excesso>0), temNeg=disp.some(d=>d.saldoNegativo);
+      const linhas=disp.map(d=>{
+        const alerta=d.excesso>0?'<span class="cx-pill cx-pill-warn" title="Saldo maior que o disponível">Saldo excede o disponível</span>':(d.saldoNegativo?'<span class="cx-pill cx-pill-bad">Saldo negativo (ignorado)</span>':(d.deducao>0?'<span class="cx-pill cx-pill-ok">Será deduzido</span>':'<span class="cx-muted" style="font-size:10.5px">—</span>'));
+        return '<tr><td><span class="fonte-dot" style="background:'+cxEsc(fonteByCodigo(d.fonte).cor)+'"></span> <span class="cx-mono" style="font-weight:800">'+cxEsc(d.fonte)+'</span></td><td>'+cxTipoTag(d.tipo)+'</td>'+
+          '<td class="cx-num">'+d.qtd+'</td>'+cxMoneyCell(d.bruto)+cxMoneyCell(d.saldo)+
+          '<td class="cx-num" style="color:#fbbf24;font-weight:700">'+(d.deducao>0?'− '+capMoney(d.deducao):capMoney(0))+'</td>'+
+          '<td class="cx-num cx-c-tot">'+capMoney(d.disponivel)+'</td>'+
+          '<td class="cx-num">'+(d.excesso>0?'<span style="color:#fbbf24;font-weight:700">'+capMoney(d.excesso)+'</span>':capMoney(0))+'</td><td>'+alerta+'</td></tr>';
+      }).join('');
+      confEl.innerHTML='<div class="cx-saldo-conf"><div class="cx-mini-title" style="margin-bottom:10px">Conferência: saldo × lançamentos disponíveis</div>'+
+        (temExcesso?'<div class="cx-alert cx-alert-warn" style="margin:0 0 10px"><span>⚠️</span><div><b>Há saldo maior que o valor disponível.</b> A dedução ocorre apenas até o limite dos lançamentos aptos da mesma Fonte + EXE/RAP; o excedente permanece guardado para os próximos ciclos.</div></div>':'')+
+        (temNeg?'<div class="cx-alert cx-alert-err" style="margin:0 0 10px"><span>⛔</span><div><b>Há saldo negativo cadastrado.</b> Ele não é considerado na dedução (não aumenta o valor a solicitar). Corrija o registro.</div></div>':'')+
+        '<div class="cx-scroll"><table class="cx-tbl"><thead><tr><th>Fonte</th><th>Tipo</th><th class="cx-num">Lanç. aptos</th><th class="cx-num">Valor disponível</th><th class="cx-num">Saldo cadastrado</th><th class="cx-num">Dedução prevista</th><th class="cx-num">A solicitar</th><th class="cx-num">Excedente</th><th>Situação</th></tr></thead><tbody>'+
+        (linhas||'<tr><td colspan="9" class="cx-empty">Sem dados.</td></tr>')+'</tbody></table></div></div>';
+    }
+  }
+
+  // ── Histórico de saldos processados em fechamentos de ciclo ──
+  if(procEl){
+    const itens=[];
+    (State.capSaldos||[]).forEach(s=>(s.processados||[]).forEach(p=>itens.push({...p,tipo:s.tipo,fonte:s.fonte})));
+    itens.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    procEl.innerHTML=itens.length?
+      '<div class="cx-mini-title" style="margin:22px 0 10px">Saldos processados em fechamentos de ciclo</div><div class="cx-scroll"><table class="cx-tbl"><thead><tr><th>Ciclo</th><th>Data</th><th>Fonte</th><th>Tipo</th><th class="cx-num">Saldo anterior</th><th class="cx-num">Deduzido</th><th class="cx-num">Saldo remanescente</th></tr></thead><tbody>'+
+      itens.map(p=>'<tr><td><span class="cx-ciclo-tag">Ciclo '+cxEsc(p.numero||'?')+'</span></td><td>'+cxFmtDT(p.at)+'</td><td class="cx-mono">'+cxEsc(p.fonte)+'</td><td>'+cxTipoTag(p.tipo)+'</td><td class="cx-num">'+capMoney(p.saldoAnterior)+'</td><td class="cx-num" style="color:#fbbf24;font-weight:700">− '+capMoney(p.deduzido)+'</td><td class="cx-num">'+capMoney(p.saldoRestante)+'</td></tr>').join('')+
+      '</tbody></table></div>':'';
+  }
+}
+
+function editSaldo(id){
+  const s=State.capSaldos.find(x=>x.id===id); if(!s)return;
+  document.getElementById('saldo-tipo').value=s.tipo;
+  document.getElementById('saldo-fonte').value=s.fonte;
+  document.getElementById('saldo-valor').value=(Number(s.valor)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const ult=(s.entradas&&s.entradas.length)?s.entradas[s.entradas.length-1]:null;
+  const de=document.getElementById('saldo-descricao'); if(de) de.value=ult&&ult.descricao?ult.descricao:'';
+  const dd=document.getElementById('saldo-data'); if(dd) dd.value=(ult&&ult.data)||new Date().toISOString().slice(0,10);
+  State._saldoEditId=id;
+  const b=document.getElementById('btn-saldo-cancel-edit'); if(b) b.style.display='inline-flex';
+  const t=document.getElementById('btn-saldo-save-txt'); if(t) t.textContent='Salvar Correção';
+  const ban=document.getElementById('saldo-edit-banner'); if(ban){ ban.style.display='flex'; ban.querySelector('b').textContent=s.tipo+' · Fonte '+s.fonte; }
+  showToast('Corrija o valor e clique em “Salvar Correção”. O registro só é alterado ao salvar.','info');
+}
+
+function zerarTodosSaldos(){
+  if(!State.capSaldos.length)return showToast('Nenhum saldo para zerar.','info');
+  if(!confirm('Zerar todos os saldos?\n\nTodos os registros de saldo (inclusive o histórico de processamentos) serão removidos. Esta ação não pode ser desfeita.'))return;
+  const snap=capSnapshot(); const antes=State.capSaldos.map(s=>({tipo:s.tipo,fonte:s.fonte,valor:s.valor}));
+  State.capSaldos=[]; State._saldoEditId=null;
+  if(!capPersistVerificado()){ capFalhaPersistencia(snap,'a exclusão dos saldos'); return; }
+  capAudit('SALDOS ZERADOS','todos',antes,[]);
+  capPersist(); renderFinanceiro(); showToast('Saldos zerados.','success');
+}
+function deleteSaldo(id){
+  const s=State.capSaldos.find(x=>x.id===id); if(!s) return;
+  if(!confirm('Excluir o saldo '+s.tipo+' · Fonte '+s.fonte+' ('+capMoney(s.valor)+')?')) return;
+  const snap=capSnapshot();
+  State.capSaldos=State.capSaldos.filter(x=>x.id!==id);
+  if(State._saldoEditId===id) cxSaldoCancelarEdicao(true);
+  if(!capPersistVerificado()){ capFalhaPersistencia(snap,'a exclusão do saldo'); return; }
+  capAudit('SALDO EXCLUÍDO',s.fonte+' ('+s.tipo+')',{valor:s.valor},null);
+  capPersist(); renderFinanceiro(); showToast('Saldo excluído.','success');
+}
+
+
+/* ============================================================
+   ABA RELATÓRIO — somente lançamentos DISPONÍVEIS, agrupados por Fonte + EXE/RAP
+   ============================================================ */
+const CXREL={q:'',tipo:'',fonte:'',grupo:'fonte-tipo',sortK:'fonte',sortD:1};
+
+function cxRelSet(k,v){ CXREL[k]=v; cxRelRenderDet(); }
+function cxRelSort(k){
+  if(CXREL.sortK===k) CXREL.sortD=-CXREL.sortD; else { CXREL.sortK=k; CXREL.sortD=1; }
+  cxRelRenderDet();
+}
+function cxRelClear(){
+  CXREL.q=''; CXREL.tipo=''; CXREL.fonte=''; CXREL.grupo='fonte-tipo'; CXREL.sortK='fonte'; CXREL.sortD=1;
+  renderRelatorios();
+}
+function cxRelNorm(s){ return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+
+function cxRelFiltrados(){
+  const q=cxRelNorm(CXREL.q).trim();
+  let l=capAptos().filter(c=>{
+    if(CXREL.tipo&&c.tipo!==CXREL.tipo) return false;
+    if(CXREL.fonte&&String(c.fonte)!==String(CXREL.fonte)) return false;
+    if(q){
+      const hay=cxRelNorm([c.documento,c.fornecedor,c.classe,c.fonte,c.tipo,c.situacao,String(c.valor),capMoney(c.valor)].join(' '));
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const k=CXREL.sortK, d=CXREL.sortD;
+  const val=c=>{
+    if(k==='valor') return Number(c.valor)||0;
+    if(k==='status') return capStatusSolic(c);
+    return cxRelNorm(c[k]);
+  };
+  l.sort((a,b)=>{
+    const x=val(a), y=val(b);
+    let r=(typeof x==='number')?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true});
+    if(r===0) r=String(a.fonte).localeCompare(String(b.fonte))||(a.tipo===b.tipo?0:(a.tipo==='EXE'?-1:1));
+    return r*d;
+  });
+  return l;
+}
+
+function cxRelDetRow(c){
+  const st=capStatusSolic(c);
+  const stb=st==='desmarcado'?'<span class="cx-st cx-st-disp">Disponível</span> <span class="cx-chip cx-chip-reab">↩ reaberto</span>':'<span class="cx-st cx-st-disp">Disponível</span>';
+  return '<tr><td>'+stb+'</td><td>'+cxTipoTag(c.tipo)+'</td><td>'+cxEsc(c.classe)+'</td><td class="cx-mono">'+cxEsc(c.documento)+'</td><td class="cx-mono">'+cxEsc(c.fonte)+'</td><td>'+cxEsc(c.fornecedor)+'</td><td class="cx-num" style="font-weight:700">'+capMoney(c.valor)+'</td><td>'+capFmtDate(c.dataSolicitacao)+'</td><td>'+capFmtDate(c.dataPagamento)+'</td><td>'+cxEsc(c.situacao||'—')+'</td></tr>';
+}
+
+function cxRelRenderDet(){
+  const el=document.getElementById('cx-rel-det'); if(!el) return;
+  const lista=cxRelFiltrados();
+  const todos=capAptos();
+  const seta=k=>CXREL.sortK===k?(CXREL.sortD>0?' ▲':' ▼'):'';
+  const th=(k,t,cls)=>'<th class="cx-sortable '+(cls||'')+'" onclick="cxRelSort(\''+k+'\')" title="Ordenar">'+t+seta(k)+'</th>';
+  const NC=10;
+  let corpo='';
+  if(!lista.length){
+    corpo='<tr><td colspan="'+NC+'" class="cx-empty">'+(todos.length?'Nenhum lançamento corresponde aos filtros aplicados.':'Nenhum lançamento disponível.')+'</td></tr>';
+  } else if(CXREL.grupo==='none'){
+    corpo=lista.map(cxRelDetRow).join('');
+  } else {
+    const grupos=[]; const idx={};
+    lista.forEach(c=>{
+      const k=CXREL.grupo==='fonte'?String(c.fonte):c.fonte+'|'+c.tipo;
+      if(idx[k]===undefined){ idx[k]=grupos.length; grupos.push({k,fonte:c.fonte,tipo:CXREL.grupo==='fonte'?null:c.tipo,itens:[]}); }
+      grupos[idx[k]].itens.push(c);
+    });
+    corpo=grupos.map(g=>{
+      const sub=cxR2(g.itens.reduce((a,c)=>a+(Number(c.valor)||0),0));
+      const fo=fonteByCodigo(g.fonte);
+      return '<tr class="cx-grp"><td colspan="'+(NC-4)+'"><span class="fonte-dot" style="background:'+cxEsc(fo.cor)+'"></span> Fonte <span class="cx-mono">'+cxEsc(g.fonte)+'</span> '+(g.tipo?cxTipoTag(g.tipo):'')+' <span class="cx-muted" style="font-size:10.5px">· '+g.itens.length+' lançamento(s)</span></td><td class="cx-num" colspan="4" style="font-weight:800">Subtotal '+capMoney(sub)+'</td></tr>'+g.itens.map(cxRelDetRow).join('');
+    }).join('');
+  }
+  const tot=cxR2(lista.reduce((a,c)=>a+(Number(c.valor)||0),0));
+  const totE=cxR2(lista.filter(c=>c.tipo==='EXE').reduce((a,c)=>a+(Number(c.valor)||0),0));
+  const totR=cxR2(tot-totE);
+  const filtrado=lista.length!==todos.length;
+  el.innerHTML='<div class="cx-scroll"><table class="cx-tbl cx-sticky"><thead><tr>'+th('status','Status')+th('tipo','Tipo')+th('classe','Classe')+th('documento','Documento')+th('fonte','Fonte')+th('fornecedor','Fornecedor')+th('valor','Valor','cx-num')+th('dataSolicitacao','Solicitação')+th('dataPagamento','Pagamento')+th('situacao','Situação')+'</tr></thead><tbody>'+corpo+
+    '<tr class="cx-total"><td colspan="6">Total'+(filtrado?' — filtrado: '+lista.length+' de '+todos.length+' lançamento(s)':' — '+lista.length+' lançamento(s)')+' · EXE '+capMoney(totE)+' · RAP '+capMoney(totR)+'</td><td class="cx-num">'+capMoney(tot)+'</td><td colspan="3"></td></tr></tbody></table></div>';
+}
+
+function renderRelatorios(){
+  const el=document.getElementById('cap-report-cards');
+  if(!el)return;
+  // Somente lançamentos DISPONÍVEIS: não solicitados e não pagos
+  const contas=capAptos();
+  const total=cxR2(contas.reduce((a,c)=>a+(Number(c.valor)||0),0));
+  const exeT=cxR2(contas.filter(c=>c.tipo==='EXE').reduce((a,c)=>a+(Number(c.valor)||0),0));
+  const rapT=cxR2(total-exeT);
+  const disp=capDisponibilidade();
+  const deducaoT=cxR2(disp.reduce((a,d)=>a+d.deducao,0));
+  const solicitarT=cxR2(disp.reduce((a,d)=>a+d.disponivel,0));
+  const saldosPos=cxR2((State.capSaldos||[]).reduce((a,s)=>a+Math.max(0,Number(s.valor)||0),0));
+  el.style.gridTemplateColumns='repeat(auto-fit,minmax(190px,1fr))';
+  el.innerHTML=[
+    {lbl:'Total Disponível',val:capMoney(total),cls:'stat-teal',col:'var(--accent-teal)'},
+    {lbl:'Total EXE',val:capMoney(exeT),cls:'stat-teal',col:'var(--accent-teal)'},
+    {lbl:'Total RAP',val:capMoney(rapT),cls:'stat-amber',col:'var(--accent-amber)'},
+    {lbl:'Dedução de Saldo',val:capMoney(deducaoT),cls:'stat-orange',col:'var(--accent-orange)'},
+    {lbl:'Líquido a Solicitar',val:capMoney(solicitarT),cls:'stat-green',col:'var(--accent-green)'},
+    {lbl:'Saldo Cadastrado',val:capMoney(saldosPos),cls:'stat-blue',col:'var(--accent-blue)'},
+  ].map(x=>`<div class="stat-card ${x.cls}"><div class="stat-info"><div class="stat-label">${x.lbl}</div><div class="stat-value" style="font-size:16px;color:${x.col}">${x.val}</div></div></div>`).join('');
+
+  // ── Bloco principal ──
+  const main=document.getElementById('cx-rel-main');
+  if(main){
+    // Alertas
+    const al=[];
+    if(!contas.length) al.push(['info','ℹ️','<b>Nenhum lançamento disponível.</b> Todos os lançamentos estão solicitados, pagos ou não há cadastros.']);
+    const exc=disp.filter(d=>d.excesso>0);
+    if(exc.length) al.push(['warn','⚠️','<b>Saldo maior que o disponível</b> em '+exc.map(d=>cxEsc(d.fonte)+' · '+d.tipo+' (saldo excede em '+capMoney(d.excesso)+')').join('; ')+'. A dedução se limita ao valor disponível.']);
+    const neg=disp.filter(d=>d.saldoNegativo);
+    if(neg.length) al.push(['err','⛔','<b>Saldo negativo cadastrado</b> em '+neg.map(d=>cxEsc(d.fonte)+' · '+d.tipo).join('; ')+'. Ele é ignorado na dedução — revise na aba Saldo.']);
+    const reab=contas.filter(c=>capStatusSolic(c)==='desmarcado');
+    if(reab.length) al.push(['info','↩','<b>'+reab.length+' lançamento(s) reaberto(s)</b> após desmarcação ('+capMoney(cxR2(reab.reduce((a,c)=>a+(Number(c.valor)||0),0)))+') voltaram a ficar disponíveis.']);
+    const semSaldo=disp.filter(d=>d.bruto>0&&d.saldo===0).length;
+    if(contas.length&&!State.capSaldos.length) al.push(['info','ℹ️','Nenhum saldo cadastrado: o valor a solicitar será igual ao valor disponível. ('+semSaldo+' combinação(ões) Fonte+Tipo)']);
+    const alHtml=al.map(a=>'<div class="cx-alert cx-alert-'+a[0]+'"><span>'+a[1]+'</span><div>'+a[2]+'</div></div>').join('');
+
+    // Agrupado por Fonte + EXE/RAP com dedução
+    const linhas=disp.filter(d=>d.qtd>0).map(d=>'<tr><td><span class="fonte-dot" style="background:'+cxEsc(fonteByCodigo(d.fonte).cor)+'"></span> <span class="cx-mono" style="font-weight:800">'+cxEsc(d.fonte)+'</span> <span class="cx-muted" style="font-size:10.5px">'+cxEsc(cxFonteDesc(d.fonte))+'</span></td><td>'+cxTipoTag(d.tipo)+'</td><td class="cx-num">'+d.qtd+'</td>'+cxMoneyCell(d.bruto)+'<td class="cx-num" style="color:#fbbf24">'+(d.deducao>0?'− '+capMoney(d.deducao):capMoney(0))+'</td><td class="cx-num cx-c-tot">'+capMoney(d.disponivel)+'</td></tr>').join('');
+    const qtdT=disp.reduce((a,d)=>a+d.qtd,0);
+    const grp='<div class="cx-scroll"><table class="cx-tbl"><thead><tr><th>Fonte de Recursos</th><th>Tipo</th><th class="cx-num">Lanç.</th><th class="cx-num">Valor disponível</th><th class="cx-num">Saldo deduzido</th><th class="cx-num">A solicitar</th></tr></thead><tbody>'+
+      (linhas||'<tr><td colspan="6" class="cx-empty">Sem lançamentos disponíveis.</td></tr>')+
+      '<tr class="cx-total"><td colspan="2">Total geral</td><td class="cx-num">'+qtdT+'</td><td class="cx-num">'+capMoney(total)+'</td><td class="cx-num" style="color:#fbbf24">'+(deducaoT>0?'− ':'')+capMoney(deducaoT)+'</td><td class="cx-num cx-c-tot">'+capMoney(solicitarT)+'</td></tr></tbody></table></div>';
+
+    // Ferramentas do detalhamento
+    const fontes=[...new Set(contas.map(c=>String(c.fonte)))].sort();
+    const sel=(id,val,opts)=>'<select class="form-select" style="max-width:190px" id="'+id+'" onchange="cxRelSet(\''+({ 'cxr-tipo':'tipo','cxr-fonte':'fonte','cxr-grupo':'grupo'})[id]+'\',this.value)">'+opts.map(o=>'<option value="'+cxEsc(o[0])+'"'+(String(val)===String(o[0])?' selected':'')+'>'+cxEsc(o[1])+'</option>').join('')+'</select>';
+    const tools='<div class="cx-rel-tools">'+
+      '<input class="form-input" id="cxr-q" style="max-width:300px" placeholder="Buscar documento, fornecedor, classe, valor…" value="'+cxEsc(CXREL.q)+'" oninput="cxRelSet(\'q\',this.value)">'+
+      sel('cxr-tipo',CXREL.tipo,[['','Todos os tipos'],['EXE','EXE'],['RAP','RAP']])+
+      sel('cxr-fonte',CXREL.fonte,[['','Todas as fontes']].concat(fontes.map(f=>[f,f])))+
+      sel('cxr-grupo',CXREL.grupo,[['fonte-tipo','Agrupar: Fonte + EXE/RAP'],['fonte','Agrupar: Fonte'],['none','Sem agrupamento']])+
+      '<button type="button" class="btn btn-ghost" style="font-size:11px;padding:7px 12px" onclick="cxRelClear()">✕ Limpar</button></div>';
+
+    const icoPdf='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+    main.innerHTML='<div class="cx-rel-head"><div><div class="cx-rel-title">Relatório de Lançamentos Disponíveis</div><div class="cx-rel-sub">Apenas lançamentos não solicitados e não pagos · agrupados por Fonte + EXE/RAP, com dedução de saldo</div></div>'+
+      '<button type="button" class="cx-pdf-btn" onclick="exportCapRelatorioDisponiveisPDF()">'+icoPdf+' GERAR PDF — RELATÓRIO COMPLETO</button></div>'+
+      alHtml+
+      '<div class="cx-mini-title" style="margin:14px 0 8px">Resumo por Fonte + Tipo</div>'+grp+
+      '<div class="cx-mini-title" style="margin:20px 0 8px">Detalhamento</div>'+tools+'<div id="cx-rel-det"></div>';
+    cxRelRenderDet();
+  }
+
+  // Distribuição e rankings (somente disponíveis)
+  const pctExe=total>0?Math.round(exeT/total*100):0;
+  const pctRap=total>0?100-pctExe:0;
+  const percEl=document.getElementById('cap-pct-bar');
+  if(percEl)percEl.innerHTML=`
+    <div style="margin-bottom:10px;display:flex;justify-content:space-between;font-size:12px">
+      <span style="color:var(--accent-teal)">EXE: ${pctExe}% (${capMoney(exeT)})</span>
+      <span style="color:var(--accent-amber)">RAP: ${pctRap}% (${capMoney(rapT)})</span>
+    </div>
+    <div style="height:12px;border-radius:6px;background:var(--bg-elevated);overflow:hidden;display:flex">
+      <div style="width:${pctExe}%;background:var(--accent-teal);transition:width .5s"></div>
+      <div style="width:${pctRap}%;background:var(--accent-amber);transition:width .5s"></div>
+    </div>`;
+  renderRanking('cap-ranking-forn','fornecedor',contas);
+  renderRanking('cap-ranking-fonte','fonte',contas);
+}
+
+/* ── PDF: RELATÓRIO COMPLETO (Fonte → EXE/RAP), independente dos filtros da tela ── */
+function exportCapRelatorioDisponiveisPDF(){
+  const contas=capAptos();
+  if(!contas.length){ showToast('Não há lançamentos disponíveis para gerar o relatório.','info'); return; }
+  const disp=capDisponibilidade().filter(d=>d.qtd>0);
+  const fontes=[...new Set(disp.map(d=>String(d.fonte)))].sort();
+  const agora=new Date().toLocaleString('pt-BR');
+  const total=cxR2(contas.reduce((a,c)=>a+(Number(c.valor)||0),0));
+  const exeT=cxR2(contas.filter(c=>c.tipo==='EXE').reduce((a,c)=>a+(Number(c.valor)||0),0));
+  const rapT=cxR2(total-exeT);
+  const dedT=cxR2(disp.reduce((a,d)=>a+d.deducao,0));
+  const liqT=cxR2(disp.reduce((a,d)=>a+d.disponivel,0));
+  const alertas=[];
+  disp.filter(d=>d.excesso>0).forEach(d=>alertas.push('Saldo maior que o disponível em Fonte '+d.fonte+' · '+d.tipo+' (excede '+capMoney(d.excesso)+').'));
+  disp.filter(d=>d.saldoNegativo).forEach(d=>alertas.push('Saldo negativo cadastrado em Fonte '+d.fonte+' · '+d.tipo+' (ignorado na dedução).'));
+  const reab=contas.filter(c=>capStatusSolic(c)==='desmarcado').length;
+  if(reab) alertas.push(reab+' lançamento(s) reaberto(s) após desmarcação de solicitação anterior.');
+
+  const secoes=fontes.map(f=>{
+    const fo=fonteByCodigo(f);
+    const blocos=['EXE','RAP'].map(t=>{
+      const d=disp.find(x=>String(x.fonte)===f&&x.tipo===t); if(!d) return '';
+      const itens=contas.filter(c=>String(c.fonte)===f&&c.tipo===t).sort((a,b)=>String(a.documento).localeCompare(String(b.documento),'pt-BR',{numeric:true}));
+      const lin=itens.map(c=>'<tr><td>'+cxEsc(c.classe)+'</td><td class="mono">'+cxEsc(c.documento)+'</td><td>'+cxEsc(c.fornecedor)+'</td><td class="num">'+capMoney(c.valor)+'</td><td>'+capFmtDate(c.dataSolicitacao)+'</td><td>'+capFmtDate(c.dataPagamento)+'</td><td>'+cxEsc(c.situacao||'—')+'</td></tr>').join('');
+      return '<div class="blk"><div class="blk-h '+(t==='EXE'?'exe':'rap')+'">'+(t==='EXE'?'EXE — Exercício':'RAP — Restos a Pagar')+' <span>'+itens.length+' lançamento(s)</span></div>'+
+        '<table><thead><tr><th>Classe</th><th>Documento</th><th>Fornecedor</th><th class="num">Valor</th><th>Solicitação</th><th>Pagamento</th><th>Situação</th></tr></thead><tbody>'+lin+'</tbody></table>'+
+        '<div class="calc"><div><span>Valor disponível</span><b>'+capMoney(d.bruto)+'</b></div><div><span>Saldo deduzido</span><b>'+(d.deducao>0?'− ':'')+capMoney(d.deducao)+'</b></div><div class="liq"><span>A solicitar</span><b>'+capMoney(d.disponivel)+'</b></div></div></div>';
+    }).join('');
+    const sf=disp.filter(x=>String(x.fonte)===f);
+    return '<section class="fonte"><h2>Fonte '+cxEsc(f)+' <small>'+cxEsc(cxFonteDesc(f))+'</small></h2>'+blocos+
+      '<div class="subtot">Subtotal da fonte: disponível <b>'+capMoney(cxR2(sf.reduce((a,x)=>a+x.bruto,0)))+'</b> · saldo deduzido <b>'+capMoney(cxR2(sf.reduce((a,x)=>a+x.deducao,0)))+'</b> · a solicitar <b>'+capMoney(cxR2(sf.reduce((a,x)=>a+x.disponivel,0)))+'</b></div></section>';
+  }).join('');
+
+  const resumo=disp.map(d=>'<tr><td class="mono">'+cxEsc(d.fonte)+'</td><td>'+d.tipo+'</td><td class="num">'+d.qtd+'</td><td class="num">'+capMoney(d.bruto)+'</td><td class="num">'+(d.deducao>0?'− ':'')+capMoney(d.deducao)+'</td><td class="num"><b>'+capMoney(d.disponivel)+'</b></td></tr>').join('');
+  const html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório de Lançamentos Disponíveis</title><style>'+
+    '@page{size:A4;margin:14mm 12mm 16mm;@bottom-right{content:"Página " counter(page) " de " counter(pages);font-size:9px;color:#777}@bottom-left{content:"SISMINT · Relatório de Lançamentos Disponíveis";font-size:9px;color:#777}}'+
+    '*{box-sizing:border-box}body{font-family:"Segoe UI",Arial,sans-serif;font-size:11px;color:#1a1a1a;margin:0}'+
+    '.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #f97316;padding-bottom:10px;margin-bottom:12px}'+
+    'h1{font-size:18px;margin:0}h2{font-size:14px;margin:0 0 8px;padding:6px 10px;background:#1e293b;color:#fff;border-radius:4px}h2 small{font-weight:400;opacity:.8;margin-left:6px;font-size:10.5px}'+
+    '.sub{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.08em}'+
+    '.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.kpi{border:1px solid #d9dee5;border-radius:6px;padding:8px;background:#f8fafc}.kpi span{display:block;font-size:9px;text-transform:uppercase;color:#64748b;letter-spacing:.06em}.kpi b{font-size:13px}'+
+    '.alert{background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #f59e0b;border-radius:4px;padding:6px 10px;margin:8px 0;font-size:10.5px}'+
+    'table{width:100%;border-collapse:collapse;font-size:10px;margin:4px 0}th{background:#e2e8f0;text-align:left;padding:5px 6px;font-size:9px;text-transform:uppercase;letter-spacing:.05em}td{padding:4px 6px;border-bottom:1px solid #e5e7eb}.num{text-align:right;white-space:nowrap}.mono{font-family:Consolas,monospace}'+
+    '.fonte{margin:16px 0;break-inside:auto}.blk{margin:8px 0 10px;break-inside:avoid-page}.blk-h{font-weight:700;padding:4px 8px;border-radius:3px;font-size:10.5px;display:flex;justify-content:space-between}.blk-h.exe{background:#ccfbf1;color:#115e59}.blk-h.rap{background:#fef3c7;color:#92400e}.blk-h span{font-weight:400}'+
+    '.calc{display:flex;gap:18px;justify-content:flex-end;margin-top:4px;font-size:10.5px}.calc span{color:#64748b;margin-right:6px}.calc .liq b{color:#047857}'+
+    '.subtot{text-align:right;font-size:10.5px;border-top:1px dashed #94a3b8;padding-top:5px}'+
+    'tr{break-inside:avoid}thead{display:table-header-group}'+
+    '.tot td{font-weight:800;background:#f1f5f9;border-top:2px solid #94a3b8}'+
+    '</style></head><body>'+
+    '<div class="head"><div><h1>Relatório de Lançamentos Disponíveis</h1><div class="sub">Contas a Pagar · agrupado por Fonte → EXE/RAP · IFPI Campus São João do Piauí</div></div><div class="sub">Gerado em '+cxEsc(agora)+'</div></div>'+
+    '<div class="kpis"><div class="kpi"><span>Total disponível</span><b>'+capMoney(total)+'</b></div><div class="kpi"><span>EXE</span><b>'+capMoney(exeT)+'</b></div><div class="kpi"><span>RAP</span><b>'+capMoney(rapT)+'</b></div><div class="kpi"><span>Saldo deduzido</span><b>'+capMoney(dedT)+'</b></div><div class="kpi"><span>Líquido a solicitar</span><b>'+capMoney(liqT)+'</b></div></div>'+
+    alertas.map(a=>'<div class="alert">⚠ '+cxEsc(a)+'</div>').join('')+
+    '<table><thead><tr><th>Fonte</th><th>Tipo</th><th class="num">Lanç.</th><th class="num">Disponível</th><th class="num">Saldo deduzido</th><th class="num">A solicitar</th></tr></thead><tbody>'+resumo+
+    '<tr class="tot"><td colspan="2">Total geral</td><td class="num">'+contas.length+'</td><td class="num">'+capMoney(total)+'</td><td class="num">'+(dedT>0?'− ':'')+capMoney(dedT)+'</td><td class="num">'+capMoney(liqT)+'</td></tr></tbody></table>'+
+    secoes+'</body></html>';
+  const w=window.open('','_blank');
+  if(!w){ showToast('O navegador bloqueou a janela do PDF. Permita pop-ups para este site e tente novamente.','error'); return; }
+  w.document.write(html); w.document.close();
+  setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} },500);
+}
+
+
+/* ============================================================
+   ABA HISTÓRICO SEMANAL — um card por ciclo (resumo + lançamentos lado a lado)
+   O snapshot original do ciclo é preservado; a composição ATIVA é recalculada após desmarcações.
+   ============================================================ */
+function cxHistStatusChip(h,calc){
+  const orig=Number(h.qtdOriginal||h.contas)||0;
+  if(calc.qtd===0&&orig>0) return '<span class="cx-st cx-st-vazio" title="Todos os lançamentos foram desmarcados">Sem lançamentos ativos</span>';
+  if(calc.desmarcados.length) return '<span class="cx-st cx-st-parc" title="Parte dos lançamentos foi desmarcada">Parcialmente desmarcado</span>';
+  return '<span class="cx-st cx-st-sol">Ativo</span>';
+}
+
+function cxHistLinhaStatus(l,contaAtual,h){
+  if(l.desmarcado) return '<span class="cx-st cx-st-disp" title="Desmarcado em '+cxEsc(cxFmtDT(l.desmarcadoEm))+'">↩ Desmarcado</span>';
+  const pago=contaAtual?contaAtual.pago==='sim':l.pago==='sim';
+  return pago?'<span class="cx-st cx-st-pago">🔒 Pago</span>':'<span class="cx-st cx-st-sol">Solicitado</span> <span class="cx-chip cx-chip-pend">Pendente</span>';
+}
+
+function cxHistCardHtml(h){
+  const contaMap=new Map((State.capContas||[]).map(c=>[c.id,c]));
+  // Detalhes sem mutar o histórico durante a renderização
+  const detalhes=Array.isArray(h.lancamentosDetalhes)?h.lancamentosDetalhes
+    :(State.capContas||[]).filter(c=>c.cicloId===h.id).map(c=>cxDetalheDeConta(c,h.finalizadoEm));
+  const hv=Array.isArray(h.lancamentosDetalhes)?h:{...h,lancamentosDetalhes:detalhes};
+  const calc=capCicloAtivoCalc(hv);
+  const numero=capHistNumero(h);
+  const orig={bruto:cxR2((h.rows||[]).reduce((a,r)=>a+(Number(r.bruto)||0),0)),solicitar:cxR2(h.totalSolicitado),qtd:Number(h.qtdOriginal||h.contas)||detalhes.length};
+  const alterado=Math.abs(orig.solicitar-calc.solicitar)>0.004||orig.qtd!==calc.qtd;
+  const pagoAtivo=cxR2(calc.ativos.reduce((a,l)=>{const c=contaMap.get(l.id); return a+((c?c.pago==='sim':l.pago==='sim')?(Number(l.valor)||0):0);},0));
+  const qtdPagos=calc.ativos.filter(l=>{const c=contaMap.get(l.id); return c?c.pago==='sim':l.pago==='sim';}).length;
+  const pendente=cxR2(calc.bruto-pagoAtivo);
+
+  // Resumo por Fonte + Tipo (ativo)
+  const linhasRes=calc.rows.map(r=>'<tr><td><span class="fonte-dot" style="background:'+cxEsc(fonteByCodigo(r.fonte).cor)+'"></span> <span class="cx-mono" style="font-weight:800">'+cxEsc(r.fonte)+'</span></td><td>'+cxTipoTag(r.tipo)+'</td><td class="cx-num">'+r.qtd+'</td>'+cxMoneyCell(r.bruto)+'<td class="cx-num" style="color:#fbbf24">'+(r.abatido>0?'− '+capMoney(r.abatido):capMoney(0))+'</td><td class="cx-num cx-c-tot">'+capMoney(r.solicitar)+'</td></tr>').join('');
+  const resumo='<div class="cx-hc-sec"><div class="cx-hc-sec-t">Resumo por Fonte + Tipo (composição ativa)</div><div class="cx-scroll"><table class="cx-tbl"><thead><tr><th>Fonte</th><th>Tipo</th><th class="cx-num">Lanç.</th><th class="cx-num">Valor bruto</th><th class="cx-num">Saldo deduzido</th><th class="cx-num">Solicitado</th></tr></thead><tbody>'+
+    (linhasRes||'<tr><td colspan="6" class="cx-empty">Nenhum lançamento ativo neste ciclo.</td></tr>')+
+    '<tr class="cx-total"><td colspan="2">Total</td><td class="cx-num">'+calc.qtd+'</td><td class="cx-num">'+capMoney(calc.bruto)+'</td><td class="cx-num" style="color:#fbbf24">'+(calc.abatido>0?'− ':'')+capMoney(calc.abatido)+'</td><td class="cx-num cx-c-tot">'+capMoney(calc.solicitar)+'</td></tr></tbody></table></div></div>';
+
+  // Lançamentos ativos
+  const ordenados=calc.ativos.slice().sort((a,b)=>String(a.fonte).localeCompare(String(b.fonte))||(a.tipo===b.tipo?0:(a.tipo==='EXE'?-1:1))||String(a.documento).localeCompare(String(b.documento),'pt-BR',{numeric:true}));
+  const linhasLanc=ordenados.map(l=>{
+    const c=contaMap.get(l.id);
+    const pago=c?c.pago==='sim':l.pago==='sim';
+    const acao=pago?'<button type="button" class="cx-act cx-act-lock cx-act-sm" onclick="cxMsgPago()" title="'+cxEsc(CX_MSG_PAGO)+'">🔒</button>'
+      :(c&&c.cicloId===h.id?'<button type="button" class="cx-act cx-act-sm" onclick="desmarcarLancamento(\''+cxEsc(l.id)+'\')" title="Retirar da solicitação">↩ Desmarcar</button>':'<span class="cx-muted">—</span>');
+    return '<tr><td>'+cxHistLinhaStatus(l,c,h)+'</td><td>'+cxTipoTag(l.tipo)+'</td><td class="cx-mono">'+cxEsc(l.fonte)+'</td><td class="cx-mono">'+cxEsc(l.documento)+'</td><td>'+cxEsc(l.fornecedor)+(l.docFornecedor?'<div class="cx-mono cx-muted" style="font-size:10px">'+cxEsc(l.docFornecedor)+'</div>':'')+'</td><td class="cx-num" style="font-weight:700">'+capMoney(l.valor)+'</td><td class="cx-nostrike">'+acao+'</td></tr>';
+  }).join('');
+  const lanc='<div class="cx-hc-sec"><div class="cx-hc-sec-t">Lançamentos do ciclo <span class="cx-pill">'+calc.qtd+' ativo(s)'+(qtdPagos?' · '+qtdPagos+' pago(s)':'')+'</span></div><div class="cx-scroll"><table class="cx-tbl"><thead><tr><th>Status</th><th>Tipo</th><th>Fonte</th><th>Documento</th><th>Fornecedor</th><th class="cx-num">Valor</th><th>Ação</th></tr></thead><tbody>'+
+    (linhasLanc||'<tr><td colspan="7" class="cx-empty">Nenhum lançamento ativo.</td></tr>')+'</tbody></table></div></div>';
+
+  // Desmarcados (rastreabilidade)
+  let desm='';
+  if(calc.desmarcados.length){
+    const tot=cxR2(calc.desmarcados.reduce((a,l)=>a+(Number(l.valor)||0),0));
+    desm='<details><summary>↩ '+calc.desmarcados.length+' lançamento(s) desmarcado(s) deste ciclo · '+capMoney(tot)+' (histórico preservado)</summary><div class="cx-scroll"><table class="cx-tbl"><thead><tr><th>Documento</th><th>Tipo</th><th>Fonte</th><th>Fornecedor</th><th class="cx-num">Valor</th><th>Desmarcado em</th></tr></thead><tbody>'+
+      calc.desmarcados.map(l=>'<tr class="cx-strike"><td class="cx-mono">'+cxEsc(l.documento)+'</td><td>'+cxTipoTag(l.tipo)+'</td><td class="cx-mono">'+cxEsc(l.fonte)+'</td><td>'+cxEsc(l.fornecedor)+'</td><td class="cx-num">'+capMoney(l.valor)+'</td><td class="cx-nostrike">'+cxFmtDT(l.desmarcadoEm)+'</td></tr>').join('')+
+      '</tbody></table></div></details>';
+  }
+  const dev=(h.devolucoes||[]);
+  const nota=(alterado?'<div class="cx-hc-note">Solicitação original: <b>'+capMoney(orig.solicitar)+'</b> ('+orig.qtd+' lançamento(s)) · composição atual: <b>'+capMoney(calc.solicitar)+'</b> ('+calc.qtd+')</div>':'')+
+    (dev.length?'<div class="cx-hc-note">Saldo devolvido ao controle por desmarcação: <b>'+capMoney(cxR2(dev.reduce((a,d)=>a+(Number(d.valor)||0),0)))+'</b></div>':'');
+
+  // PF
+  const pfSaved=h.numeroPF?' pf-saved':'';
+  const pf='<div class="hist-pf-block"><div class="hist-pf-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg>Nº Prog. Financeira</div>'+
+    '<div class="hist-pf-input-wrap"><input type="text" class="hist-pf-input'+pfSaved+'" id="hist-pf-input-'+cxEsc(h.id)+'" value="'+cxEsc(h.numeroPF||'')+'" placeholder="Ex: 154704/2026PF000001" oninput="pfHistValidate(this)" onkeydown="if(event.key===\'Enter\')pfSalvarHistoricoInline(\''+cxEsc(h.id)+'\')">'+
+    '<button class="hist-pf-save-btn" onclick="pfSalvarHistoricoInline(\''+cxEsc(h.id)+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Salvar PF</button>'+
+    (h.numeroPF?'<span style="font-size:10px;color:var(--accent-emerald);font-weight:700;white-space:nowrap">✓ Vinculada</span>':'<span style="font-size:10px;color:var(--text-muted);white-space:nowrap">⚠ Não vinculada</span>')+'</div></div>';
+
+  const kpi=(l,v,col,sub)=>'<div class="cx-hc-k"><div class="cx-hc-k-l">'+l+'</div><div class="cx-hc-k-v" style="color:'+col+'">'+v+'</div>'+(sub?'<div class="cx-kpi-sub" style="font-size:10px">'+sub+'</div>':'')+'</div>';
+  const inicio=h.inicioEm||(detalhes.length?null:null);
+  return '<div class="cx-hc" id="cx-hc-'+cxEsc(h.id)+'">'+
+    '<div class="cx-hc-head"><div><div class="cx-hc-title"><span class="cx-hc-num">Ciclo '+cxEsc(numero)+'</span> '+cxHistStatusChip(h,calc)+'</div>'+
+    '<div class="cx-hc-meta">🗓 '+cxEsc(h.semana||'')+'<br>'+(inicio&&!/Iniciado em/i.test(h.semana||'')?'Início: '+cxFmtD(inicio)+' · ':'')+'Encerrado em '+cxFmtDT(h.finalizadoEm)+'</div></div></div>'+
+    '<div class="cx-hc-kpis">'+
+      kpi('Total solicitado',capMoney(calc.solicitar),'var(--text-primary)',calc.qtd+' lançamento(s)')+
+      kpi('EXE solicitado',capMoney(calc.exe.solicitar),'var(--accent-teal)')+
+      kpi('RAP solicitado',capMoney(calc.rap.solicitar),'var(--accent-amber)')+
+      kpi('Saldo deduzido',capMoney(calc.abatido),'#fbbf24')+
+      kpi('Pago',capMoney(pagoAtivo),'#94a3b8',qtdPagos+' lançamento(s)')+
+      kpi('Pendente de pagamento',capMoney(pendente),'#60a5fa')+
+    '</div>'+nota+pf+resumo+lanc+desm+'</div>';
+}
+
+function renderHistorico(){
+  const el=document.getElementById('cap-historico-list');
+  if(!el)return;
+  const cnt=document.getElementById('cap-hist-count');
+  if(cnt)cnt.textContent=State.capHistorico.length+' ciclos finalizados';
+  const per=10, total=State.capHistorico.length, pages=Math.max(1,Math.ceil(total/per));
+  State.capHistPage=Math.min(Math.max(1,State.capHistPage||1),pages);
+  const pageItems=State.capHistorico.slice((State.capHistPage-1)*per,State.capHistPage*per);
+  el.innerHTML=pageItems.length?pageItems.map(h=>{
+    try{ return cxHistCardHtml(h); }
+    catch(e){ console.error('[CAP] card histórico',e); return '<div class="cx-alert cx-alert-err"><span>⛔</span><div>Não foi possível exibir o ciclo '+cxEsc(h&&h.semana||'')+'.</div></div>'; }
+  }).join(''):'<div class="cap-empty" style="padding:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Nenhum ciclo finalizado.</div>';
+  const info=document.getElementById('cap-hist-pag-info');
+  if(info)info.textContent=total+' ciclo(s) | página '+State.capHistPage+' de '+pages;
+  const btns=document.getElementById('cap-hist-pag-btns');
+  if(btns)btns.innerHTML='<button class="cap-pag-btn" onclick="State.capHistPage--;renderHistorico()" '+(State.capHistPage<=1?'disabled':'')+'>‹</button><button class="cap-pag-btn active">'+State.capHistPage+'</button><button class="cap-pag-btn" onclick="State.capHistPage++;renderHistorico()" '+(State.capHistPage>=pages?'disabled':'')+'>›</button>';
+}
+
+/* ═══════════ FIM EVOLUÇÃO CONTAS A PAGAR ═══════════ */
 function getFilteredCapContas(){
   const q=(document.getElementById('cap-filter-search')?.value||'').toLowerCase();
   const qProc=(document.getElementById('cap-filter-proc')?.value||'').toLowerCase();
@@ -10185,6 +11581,7 @@ function getFilteredCapContas(){
   const classe=document.getElementById('cap-filter-classe')?.value||'';
   const fonte=(document.getElementById('cap-filter-fonte')?.value||'').toLowerCase();
   const pago=document.getElementById('cap-filter-pago')?.value||'';
+  const solic=document.getElementById('cap-filter-solic')?.value||'';
   const sit=document.getElementById('cap-filter-situacao')?.value||'';
   const comp=document.getElementById('cap-filter-competencia')?.value||'';
   const vMin=parseFloat(String(document.getElementById('cap-filter-valor-min')?.value||'').replace(',','.'))||0;
@@ -10195,6 +11592,7 @@ function getFilteredCapContas(){
     if(tipo&&c.tipo!==tipo)return false;
     if(classe&&c.classe!==classe)return false;
     if(pago&&c.pago!==pago)return false;
+    if(solic==='disponivel'){ if(!capApta(c))return false; } else if(solic&&capStatusSolic(c)!==solic)return false;
     if(sit&&c.situacao!==sit)return false;
     if(comp&&c.competencia!==comp)return false;
     if(fonte&&!c.fonte.toLowerCase().includes(fonte))return false;
@@ -10221,24 +11619,7 @@ function capFormatDocDisplay(doc){
   if(m) return m[1].trim()+'<br>'+m[2].trim();
   return doc;
 }
-function renderCapTable(){ const tb=document.getElementById('cap-table-body'); if(!tb)return; const rows=getFilteredCapContas(); const per=20,pages=Math.max(1,Math.ceil(rows.length/per)); State.capPage=Math.min(State.capPage||1,pages); const page=rows.slice((State.capPage-1)*per,State.capPage*per); tb.innerHTML=page.length?page.map(c=>{
-  const f=fonteByCodigo(c.fonte);
-  const isFonteEspecial=c.fonte!=='1000000000';
-  const fonteColorStyle=isFonteEspecial?'color:'+f.cor+';font-weight:800':'';
-  const fonteNumStyle=isFonteEspecial?fonteColorStyle:'color:#ffffff;font-weight:800';
-  const pagoRowStyle=c.pago==='sim'?'background:rgba(20,184,166,0.07)':'';
-  const isChecked=State.capSelecionados&&State.capSelecionados.has(c.id);
-  const chkCell='<td style="text-align:center"><input type="checkbox" class="cap-row-check" data-id="'+c.id+'" onchange="toggleSelectCap(\''+c.id+'\',this)" '+(isChecked?'checked':'')+'></td>';
-  return '<tr style="'+pagoRowStyle+'">'+chkCell+'<td><span class="status-badge '+(c.tipo==='EXE'?'badge-exe':'badge-rap')+'">'+c.tipo+'</span></td><td>'+c.classe+'</td><td class="td-doc">'+capFormatDocDisplay(c.documento)+'</td><td class="td-fonte"><span class="fonte-dot" style="background:'+f.cor+'"></span> <strong style="'+fonteNumStyle+'">'+c.fonte+'</strong></td><td class="td-fornecedor" style="'+fonteColorStyle+'">'+c.fornecedor+'</td><td class="td-valor" style="'+fonteColorStyle+'">'+capMoney(c.valor)+'</td><td>'+capStatusBadge(c.pago)+'</td><td>'+capFmtDate(c.dataSolicitacao)+'</td><td>'+capFmtDate(c.dataPagamento)+'</td><td>'+capSituacaoBadge(c.situacao)+'</td><td><div class="row-actions"><button class="row-act-btn edit" onclick="editCapConta(\''+c.id+'\')">✎</button><button class="row-act-btn detail" onclick="detailCapConta(\''+c.id+'\')">i</button><button class="row-act-btn del" onclick="deleteCapConta(\''+c.id+'\')">×</button></div></td></tr>';
-}).join(''):'<tr><td colspan="12"><div class="cap-empty">Nenhuma conta cadastrada.</div></td></tr>'; const info=document.getElementById('cap-pag-info'); if(info)info.textContent=rows.length+' registros | página '+State.capPage+' de '+pages; const btns=document.getElementById('cap-pag-btns'); if(btns)btns.innerHTML='<button class="cap-pag-btn" onclick="State.capPage--;renderCapTable()" '+(State.capPage<=1?'disabled':'')+'>‹</button><button class="cap-pag-btn active">'+State.capPage+'</button><button class="cap-pag-btn" onclick="State.capPage++;renderCapTable()" '+(State.capPage>=pages?'disabled':'')+'>›</button>';
-  // Soma total do valor de TODOS os registros que atendem ao(s) filtro(s) ativo(s) — não só da página atual
-  const totalValor=rows.reduce((a,c)=>a+(Number(c.valor)||0),0);
-  const elTotalValor=document.getElementById('cap-filter-total-valor'); if(elTotalValor) elTotalValor.textContent=capMoney(totalValor);
-  const elTotalCount=document.getElementById('cap-filter-total-count'); if(elTotalCount) elTotalCount.textContent='('+rows.length+(rows.length===1?' registro':' registros')+')';
-  updateCapSelectAllState();
-  updateCapBaixaLoteUI();
-}
-function clearCapFilters(){ ['cap-filter-search','cap-filter-proc','cap-filter-tipo','cap-filter-classe','cap-filter-fonte','cap-filter-pago','cap-filter-situacao','cap-filter-competencia','cap-filter-valor-min','cap-filter-valor-max','cap-filter-data-ini','cap-filter-data-fim'].forEach(id=>{const e=document.getElementById(id); if(e)e.value='';}); renderCapTable(); }
+function clearCapFilters(){ ['cap-filter-search','cap-filter-proc','cap-filter-tipo','cap-filter-classe','cap-filter-fonte','cap-filter-pago','cap-filter-solic','cap-filter-situacao','cap-filter-competencia','cap-filter-valor-min','cap-filter-valor-max','cap-filter-data-ini','cap-filter-data-fim'].forEach(id=>{const e=document.getElementById(id); if(e)e.value='';}); renderCapTable(); }
 
 // ===== SELEÇÃO MÚLTIPLA / BAIXA EM LOTE =====
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -10253,12 +11634,6 @@ function proximoDiaSemana(dataISO, diaAlvo){
   if(diff===0) diff=7;
   d.setDate(d.getDate()+diff);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
-function toggleSelectCap(id, el){
-  if(!State.capSelecionados) State.capSelecionados=new Set();
-  if(el.checked) State.capSelecionados.add(id); else State.capSelecionados.delete(id);
-  updateCapSelectAllState();
-  updateCapBaixaLoteUI();
 }
 function toggleSelectAllCap(el){
   if(!State.capSelecionados) State.capSelecionados=new Set();
@@ -10277,13 +11652,6 @@ function updateCapSelectAllState(){
   const selecionadosNaPagina=page.filter(c=>State.capSelecionados&&State.capSelecionados.has(c.id)).length;
   selAll.checked=selecionadosNaPagina===page.length;
   selAll.indeterminate=selecionadosNaPagina>0 && selecionadosNaPagina<page.length;
-}
-function updateCapBaixaLoteUI(){
-  const countEl=document.getElementById('cap-baixa-lote-count');
-  if(!countEl) return;
-  const qtd=State.capSelecionados?State.capSelecionados.size:0;
-  if(qtd>0){ countEl.style.display='inline'; countEl.textContent=qtd+' selecionada(s)'; }
-  else { countEl.style.display='none'; countEl.textContent=''; }
 }
 function baixarContasSelecionadas(){
   const ids=State.capSelecionados?Array.from(State.capSelecionados):[];
@@ -10364,6 +11732,7 @@ function saveCapContaIndependente(){
   const novoValor=parseMoneyBR(document.getElementById('cap-edit-ind-valor').value);
   const novaFonte=(document.getElementById('cap-edit-ind-fonte').value||'').trim();
   if(!novoDoc||!novaFonte||novoValor<=0){showToast('Preencha documento, fonte e valor.','error');return;}
+  if(c.cicloId&&(Number(novoValor)!==Number(c.valor)||novaFonte!==c.fonte||document.getElementById('cap-edit-ind-tipo').value!==c.tipo)){showToast('⛔ Lançamento já incluído em solicitação financeira: valor, fonte e tipo não podem ser alterados (isso mudaria o ciclo registrado). Desmarque-o da solicitação, se ainda não estiver pago.','error');return;}
   c.documento=novoDoc;
   c.valor=novoValor;
   c.fonte=novaFonte;
@@ -10396,7 +11765,6 @@ function saveCapContaIndependente(){
   showToast('✅ Registro atualizado. O ciclo atual não foi afetado.','success');
   scheduleAutoSave();
 }
-function deleteCapConta(id){ const c=State.capContas.find(x=>x.id===id); if(confirm('Excluir esta conta?')){capAudit('CONTA EXCLUÍDA',c?.documento||id,c,null); State.capContas=State.capContas.filter(c=>c.id!==id); if(State.capSelecionados) State.capSelecionados.delete(id); capPersist(); renderFinanceiro();} }
 function detailCapConta(id){
   const c=State.capContas.find(x=>x.id===id);
   if(!c)return;
@@ -10428,6 +11796,7 @@ function detailCapConta(id){
       <div class="rel-row"><span class="rel-label">Data Pagamento</span><span class="rel-val">${capFmtDate(c.dataPagamento)}</span></div>
       <div class="rel-row"><span class="rel-label">Observações</span><span class="rel-val" style="font-size:12px;max-width:320px;text-align:right">${c.obs||'—'}</span></div>
     </div>
+    ${cxDetalheSolicHtml(c)}
     <div class="rel-card">
       <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.15em;color:var(--accent-teal);margin-bottom:16px">Timeline de Movimentações</div>
       <div class="det-timeline">${hist.length?hist.map((h,i)=>`
@@ -10440,79 +11809,6 @@ function detailCapConta(id){
         </div>`).join(''):'<div class="cap-empty" style="padding:20px">Nenhum histórico disponível.</div>'}</div>
     </div>`;
   openModal('modal-cap-detalhes');
-}
-function saveSaldo(){
-  const tipo=document.getElementById('saldo-tipo').value;
-  const fonte=document.getElementById('saldo-fonte').value.trim();
-  const valor=parseMoneyBR(document.getElementById('saldo-valor').value);
-  if(!fonte||valor<=0){showToast('Informe fonte e valor (maior que zero).','error');return;}
-  // ← MELHORIA: valida se fonte existe no cadastro
-  const fonteObj=fonteByCodigo(fonte);
-  if(!fonteObj||!fonteObj.codigo){
-    if(!confirm('⚠️ Fonte "'+fonte+'" não encontrada no cadastro. Deseja cadastrar o saldo mesmo assim?'))return;
-  }
-  const key=tipo+'_'+fonte;
-  const old=State.capSaldos.find(s=>s.key===key);
-  const valAntes=old?.valor||0;
-  old?old.valor+=valor:State.capSaldos.push({id:capId('saldo'),key,tipo,fonte,valor,historico:[]});
-  capAudit('SALDO CADASTRADO',fonte+' ('+tipo+')',{valor:valAntes},{valor:(valAntes+valor)});
-  capPersist(); renderFinanceiro(); showToast('Saldo cadastrado.','success');
-}
-function renderSaldos(){
-  const el=document.getElementById('saldo-list');
-  if(!el)return;
-  if(!State.capSaldos.length){
-    el.innerHTML='<div class="cap-empty">Nenhum saldo cadastrado.</div>';
-    const tots=document.getElementById('saldo-totals');
-    if(tots)tots.style.display='none';
-    return;
-  }
-  el.innerHTML=State.capSaldos.map(s=>{
-    const f=fonteByCodigo(s.fonte);
-    const isNegativo=s.valor<0;
-    return '<div class="saldo-item" style="'+(isNegativo?'border-color:rgba(244,63,94,0.4);background:rgba(244,63,94,0.04)':'')+'">' +
-      '<div class="saldo-item-left"><span class="status-badge '+(s.tipo==='EXE'?'badge-exe':'badge-rap')+'">'+s.tipo+'</span><span class="fonte-dot" style="background:'+f.cor+'"></span><div>' +
-      '<div class="saldo-item-fonte" style="font-weight:700;color:var(--accent-amber)">'+s.fonte+'</div>' +
-      '<div style="font-size:10px;color:var(--text-secondary)">'+(f.descricao||s.fonte)+' · Cód: '+(f.codsol||'—')+'</div>' +
-      '</div></div>' +
-      '<div class="saldo-item-right">' +
-      (isNegativo?'<span style="font-size:11px;color:var(--accent-rose);font-weight:700">⚠️ SALDO NEGATIVO</span>':'') +
-      '<span class="saldo-item-val" style="color:'+(isNegativo?'var(--accent-rose)':'var(--accent-green)')+'">'+capMoney(s.valor)+'</span>' +
-      '<button class="row-act-btn edit" onclick="editSaldo(\''+s.id+'\')">✎</button>' +
-      '<button class="row-act-btn del" onclick="deleteSaldo(\''+s.id+'\')">×</button>' +
-      '</div></div>';
-  }).join('');
-  const tots=document.getElementById('saldo-totals');
-  if(tots){
-    tots.style.display='block';
-    const exeT=State.capSaldos.filter(s=>s.tipo==='EXE').reduce((a,s)=>a+s.valor,0);
-    const rapT=State.capSaldos.filter(s=>s.tipo==='RAP').reduce((a,s)=>a+s.valor,0);
-    document.getElementById('saldo-tot-exe').textContent=capMoney(exeT);
-    document.getElementById('saldo-tot-rap').textContent=capMoney(rapT);
-    document.getElementById('saldo-tot-geral').textContent=capMoney(exeT+rapT);
-  }
-}
-function editSaldo(id){ const s=State.capSaldos.find(x=>x.id===id); if(!s)return; document.getElementById('saldo-tipo').value=s.tipo; document.getElementById('saldo-fonte').value=s.fonte; document.getElementById('saldo-valor').value=(s.valor/1).toLocaleString('pt-BR',{minimumFractionDigits:2}); State.capSaldos=State.capSaldos.filter(x=>x.id!==id); capPersist(); renderSaldos(); showToast('Edite e salve novamente.','info'); }
-function zerarTodosSaldos(){ if(!State.capSaldos.length)return showToast('Nenhum saldo para zerar.','info'); if(confirm('Zerar todos os saldos?')){ State.capSaldos=[]; capPersist(); renderFinanceiro(); showToast('Saldos zerados.','success'); } }
-function deleteSaldo(id){ State.capSaldos=State.capSaldos.filter(s=>s.id!==id); capPersist(); renderFinanceiro(); }
-function solicitarFinanceiro(){
-  // ── ALTERAÇÃO 01/03: considera apenas os registros marcados na tabela (fechamento parcial) ──
-  const selecionados=State.capSelecionados?Array.from(State.capSelecionados):[];
-  if(!selecionados.length){showToast('Selecione pelo menos um lançamento.','error');return;}
-
-  const abertos=capCurrentWeekContas();
-  const contasTodas=abertos.filter(c=>selecionados.includes(c.id));
-  if(!contasTodas.length){showToast('Os lançamentos selecionados não pertencem ao ciclo aberto atual.','error');return;}
-
-  // FIX #5: exclui lançamentos que já estão com status 'pago'
-  const contas=contasTodas.filter(c=>c.pago!=='sim');
-  const totalPagos=contasTodas.filter(c=>c.pago==='sim').length;
-  if(!contas.length){showToast('Todos os lançamentos selecionados já estão marcados como PAGOS. Nenhum valor a solicitar.','info');return;}
-
-  // ── ALTERAÇÃO 02: pergunta obrigatória sobre atualização das datas antes de prosseguir ──
-  State._capSolicitacaoPendente=contas;
-  State._capSolicitacaoTotalPagosExcluidos=totalPagos;
-  openModal('modal-cap-prox-datas');
 }
 function responderProximoCicloDatas(resposta){
   closeModal('modal-cap-prox-datas');
@@ -10532,8 +11828,9 @@ function prosseguirSolicitacaoFinanceiro(contas, totalPagos){
 
   const rows=Object.values(g).map(r=>{
     const s=State.capSaldos.find(x=>x.key===r.tipo+'_'+r.fonte);
-    const ab=Math.min(s?.valor||0,r.bruto);
-    return {...r,abatido:ab,solicitar:Math.max(0,r.bruto-ab),saldoRestante:Math.max(0,(s?.valor||0)-r.bruto)};
+    const sv=Number(s?.valor)||0;
+    const ab=Math.min(Math.max(0,sv),r.bruto);
+    return {...r,abatido:ab,solicitar:Math.max(0,r.bruto-ab),saldoRestante:sv<0?sv:Math.max(0,sv-r.bruto)};
   });
 
   State._capPreviewSolicitacao=rows;
@@ -10542,7 +11839,7 @@ function prosseguirSolicitacaoFinanceiro(contas, totalPagos){
   // Guarda exatamente quais lançamentos fazem parte deste fechamento parcial (usado por finalizarCicloSemanal)
   State._capSolicitacaoContaIds=contas.map(c=>c.id);
 
-  const cicloLabel=State.capCicloLabel||('Iniciado em '+new Date(State.capCicloInicioAt||Date.now()).toLocaleDateString('pt-BR'));
+  const cicloLabel=capCicloLabelAtual();
   const totalSolic=rows.reduce((a,r)=>a+r.solicitar,0);
   const codsMap={};
   rows.forEach(r=>{if(r.codigo)codsMap[r.fonte]=r.codigo;});
@@ -10557,7 +11854,7 @@ function prosseguirSolicitacaoFinanceiro(contas, totalPagos){
   document.getElementById('cap-solicitacao-body').innerHTML=`
     <div style="background:rgba(20,184,166,0.06);border:1px solid rgba(20,184,166,0.2);border-radius:10px;padding:16px 20px;margin-bottom:20px">
       <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.18em;color:var(--accent-teal);margin-bottom:6px">SOLICITAÇÃO DE RECURSOS DO CICLO (SELEÇÃO PARCIAL)</div>
-      <div style="font-size:13px;color:var(--text-secondary)">${cicloLabel} · ${contas.length} lançamento(s) selecionado(s) ${totalPagos>0?'<span style="color:var(--accent-green);font-weight:700">('+totalPagos+' paga(s) excluída(s) da solicitação)</span>':''}</div>
+      <div style="font-size:13px;color:var(--text-secondary)">${cicloLabel} · ${contas.length} lançamento(s) selecionado(s) ${totalPagos>0?'<span style="color:var(--accent-green);font-weight:700">('+totalPagos+' paga(s) excluída(s) da solicitação)</span>':''} ${(State._capSolicitacaoSolicitadosExcluidos||0)>0?'<span style="color:#60a5fa;font-weight:700">('+State._capSolicitacaoSolicitadosExcluidos+' já solicitada(s) excluída(s))</span>':''}</div>
       <div style="font-size:11px;color:var(--accent-green);margin-top:6px;font-weight:700">✓ Solicitação gerada — clique em "Encerrar Ciclo" para arquivar</div>
       ${infoDatasProximoCiclo}
     </div>
@@ -10629,7 +11926,7 @@ function prosseguirSolicitacaoFinanceiro(contas, totalPagos){
       <div style="font-size:10px;color:var(--text-muted);margin-top:8px">Informe o número oficial gerado externamente. Exemplo: <span style="font-family:var(--font-mono);color:rgba(168,85,247,0.7)">154704/2026PF000001</span></div>
     </div>
     <div style="margin-top:16px;margin-bottom:16px;padding:14px;background:rgba(244,63,94,0.06);border:1px solid rgba(244,63,94,0.2);border-radius:10px">
-      <div style="font-size:11px;font-weight:700;color:var(--accent-rose)">⚠️ ATENÇÃO: Encerrar é irreversível — saldos serão atualizados e contas arquivadas</div>
+      <div style="font-size:11px;font-weight:700;color:var(--accent-rose)">⚠️ ATENÇÃO: ao encerrar, os lançamentos passam a SOLICITADOS (desmarcáveis enquanto não pagos), os saldos informados são deduzidos por Fonte + EXE/RAP e o ciclo é registrado no Histórico Semanal</div>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <button class="btn btn-ghost" onclick="closeModal('modal-cap-solicitacao')">
@@ -10642,123 +11939,6 @@ function prosseguirSolicitacaoFinanceiro(contas, totalPagos){
       </button>
     </div>`;
   openModal('modal-cap-solicitacao');
-}
-function finalizarCicloSemanal(){
-  if(!State._solicitacaoExecutada){
-    showToast('⛔ Execute primeiro "Solicitar Financeiro" para gerar a solicitação antes de encerrar o ciclo.','error');
-    return;
-  }
-  if(!confirm('Confirmar ENCERRAMENTO do ciclo?\n\nIsso irá:\n• Arquivar as contas do ciclo no Histórico\n• Atualizar os saldos remanescentes\n• Gerar relatório do ciclo na aba Relatórios\n\n⚠️ Esta ação é IRREVERSÍVEL.'))return;
-
-  const rows=State._capPreviewSolicitacao||[];
-  // ── ALTERAÇÃO 01/03: encerramento parcial — apenas os lançamentos que fizeram parte desta solicitação ──
-  const idsFechamento=State._capSolicitacaoContaIds||[];
-  const contas=capCurrentWeekContas().filter(c=>idsFechamento.includes(c.id));
-  const id=capId('ciclo');
-  const cicloLabel=State.capCicloLabel||('Iniciado em '+new Date(State.capCicloInicioAt||Date.now()).toLocaleDateString('pt-BR'));
-  const atualizarDatasProximoCiclo=!!State._capAtualizarDatasProximoCiclo;
-
-  const backupAntes={
-    capContas:[...State.capContas],
-    capSaldos:[...State.capSaldos],
-    capHistorico:[...State.capHistorico]
-  };
-
-  if(!rows.length&&!contas.length){
-    showToast('Sem dados para encerrar o ciclo.','error');
-    return;
-  }
-
-  // Atualiza saldos remanescentes
-  rows.forEach(r=>{
-    const s=State.capSaldos.find(x=>x.key===r.tipo+'_'+r.fonte);
-    if(s){
-      const saldoAntes=s.valor;
-      s.valor=Math.max(0,r.saldoRestante);
-      if(!s.historico)s.historico=[];
-      s.historico.push({at:new Date().toISOString(),msg:'Ciclo '+cicloLabel+': abatido '+capMoney(r.abatido)+' | saldo anterior: '+capMoney(saldoAntes)});
-    }
-  });
-
-  // Arquiva contas do ciclo
-  contas.forEach(c=>{
-    c.cicloId=id;
-    if(!c.historico)c.historico=[];
-    c.historico.push({at:new Date().toISOString(),msg:'Arquivado no ciclo: '+cicloLabel});
-  });
-
-  // Registra histórico
-  const historicoEntry={
-    id,
-    semana:cicloLabel,
-    rows,
-    totalSolicitado:rows.reduce((a,r)=>a+r.solicitar,0),
-    totalPago:contas.filter(c=>c.pago==='sim').reduce((a,c)=>a+c.valor,0),
-    contas:contas.length,
-    finalizadoEm:new Date().toISOString(),
-    numeroPF: (State._pfNumeroPendente||'').trim(),
-    // ── ALTERAÇÃO 02: flag + datas do próximo ciclo. Os lançamentos ORIGINAIS (State.capContas) nunca são alterados;
-    // apenas este registro histórico (novo, gerado pelo fechamento) recebe as datas projetadas do próximo ciclo. ──
-    atualizarDatasProximoCiclo:atualizarDatasProximoCiclo,
-    lancamentosDetalhes: contas.map(c=>({
-      id:c.id, tipo:c.tipo, fonte:c.fonte, documento:c.documento,
-      fornecedor:c.fornecedor, docFornecedor:c.docFornecedor,
-      valor:c.valor, pago:c.pago, situacao:c.situacao,
-      dataSolicitacaoOriginal:c.dataSolicitacao, dataPagamentoOriginal:c.dataPagamento,
-      dataSolicitacaoProximoCiclo: atualizarDatasProximoCiclo?proximoDiaSemana(c.dataSolicitacao,1):(c.dataSolicitacao||''),
-      dataPagamentoProximoCiclo: atualizarDatasProximoCiclo?proximoDiaSemana(c.dataPagamento,2):(c.dataPagamento||'')
-    }))
-  };
-  State.capHistorico.unshift(historicoEntry);
-
-  // Adiciona relatório do ciclo
-  if(!State.capRelatoriosCiclos) State.capRelatoriosCiclos=[];
-  State.capRelatoriosCiclos.unshift({
-    id, cicloLabel,
-    finalizadoEm: new Date().toISOString(),
-    totalContas: contas.length,
-    totalSolicitado: rows.reduce((a,r)=>a+r.solicitar,0),
-    totalPago: contas.filter(c=>c.pago==='sim').reduce((a,c)=>a+c.valor,0),
-    exeTotal: rows.filter(r=>r.tipo==='EXE').reduce((a,r)=>a+r.solicitar,0),
-    rapTotal: rows.filter(r=>r.tipo==='RAP').reduce((a,r)=>a+r.solicitar,0),
-    rows: rows.map(r=>({tipo:r.tipo,fonte:r.fonte,bruto:r.bruto,solicitar:r.solicitar,abatido:r.abatido})),
-    numeroPF: (State._pfNumeroPendente||'').trim()
-  });
-  Storage.set('capRelatoriosCiclos', State.capRelatoriosCiclos);
-
-  // Reset do estado da solicitação
-  State._solicitacaoExecutada=false;
-  State._capPreviewSolicitacao=[];
-  State._pfNumeroPendente='';
-  State._capSolicitacaoContaIds=[];
-  State._capSolicitacaoPendente=[];
-  State._capAtualizarDatasProximoCiclo=null;
-  // Remove da seleção apenas os lançamentos que foram efetivamente fechados nesta solicitação
-  if(State.capSelecionados){ idsFechamento.forEach(cid=>State.capSelecionados.delete(cid)); }
-
-  // ── ALTERAÇÃO 03: fechamento parcial — só encerra o rótulo do ciclo se não restar nenhum lançamento em aberto ──
-  const aindaHaContasAbertas=capCurrentWeekContas().length>0;
-  if(!aindaHaContasAbertas){
-    State.capCicloLabel='';
-    State.capCicloInicioAt=null;
-  }
-
-  capAudit('CICLO ENCERRADO (PARCIAL)', cicloLabel, backupAntes, {
-    cicloId:id, totalContas:contas.length,
-    totalSolicitado:rows.reduce((a,r)=>a+r.solicitar,0),
-    numeroPF: historicoEntry.numeroPF||'',
-    restamLancamentosAbertos: aindaHaContasAbertas
-  });
-
-  capPersist();
-  // Mostra botão "Abrir Novo Ciclo" apenas quando não restar nenhum lançamento em aberto
-  const btnNovoCiclo=document.getElementById('btn-novo-ciclo');
-  if(btnNovoCiclo)btnNovoCiclo.style.display=(!aindaHaContasAbertas&&State.capHistorico.length>0)?'inline-flex':'none';
-  closeModal('modal-cap-solicitacao');
-  renderFinanceiro();
-  showToast(aindaHaContasAbertas
-    ?'✅ Solicitação encerrada! '+contas.length+' lançamento(s) arquivado(s). Os demais seguem disponíveis no ciclo aberto.'
-    :'✅ Ciclo encerrado! Histórico arquivado. Clique em "Abrir Novo Ciclo" para continuar.', 'success');
 }
 function abrirNovoCiclo(){
   const nome=prompt('Nome do novo ciclo (ex: Ciclo 02/2026):\n\nDeixe em branco para usar a data atual.');
@@ -10827,7 +12007,7 @@ function renderCapDashboard(){
   // Semana bar
   const wk=capWeekRange();
   const semLabel=document.getElementById('cap-semana-label');
-  if(semLabel)semLabel.textContent=State.capCicloLabel||('Iniciado em '+new Date(State.capCicloInicioAt||Date.now()).toLocaleDateString('pt-BR'));
+  if(semLabel)semLabel.textContent=capCicloLabelAtual();
   const semQtd=document.getElementById('cap-sem-qtd');
   if(semQtd)semQtd.textContent=contas.length;
   const semExe=document.getElementById('cap-sem-exe');
@@ -10842,7 +12022,6 @@ function renderCapDashboard(){
     {lbl:'Contas Semana',val:contas.length,cls:'stat-teal',icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',col:'var(--accent-teal)'},
     {lbl:'EXE Semana',val:capMoney(exeTotal),cls:'stat-teal',icon:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M7 14h3M14 14h3"/>',col:'var(--accent-teal)'},
     {lbl:'RAP Semana',val:capMoney(rapTotal),cls:'stat-amber',icon:'<path d="M12 2L2 7l10 5 10-5-10-5"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',col:'var(--accent-amber)'},
-    {lbl:'Total Pago',val:capMoney(pago),cls:'stat-green',icon:'<polyline points="20 6 9 17 4 12"/>',col:'var(--accent-green)'},
     {lbl:'Pendente',val:capMoney(total-pago),cls:'stat-orange',icon:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',col:'var(--accent-orange)'},
     {lbl:'Saldo Total',val:capMoney(saldos),cls:'stat-blue',icon:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',col:'var(--accent-blue)'},
   ].map(x=>`<div class="stat-card ${x.cls}"><div class="stat-icon" style="background:rgba(0,0,0,0.15)"><svg viewBox="0 0 24 24" fill="none" stroke="${x.col}" stroke-width="2">${x.icon}</svg></div><div class="stat-info"><div class="stat-label">${x.lbl}</div><div class="stat-value" style="font-size:${typeof x.val==='number'?'24px':'16px'}">${x.val}</div></div></div>`).join('');
@@ -10979,43 +12158,6 @@ function renderDashNaoPagoCards(){
       {lbl:'NÃO PAGO', val:rap1000, cls:'stat-purple', col:'var(--accent-purple)', tag:'RAP', fonte:'1000000000'},
     ].map(pendCard).join('');
   }
-}
-function renderRelatorios(){
-  const el=document.getElementById('cap-report-cards');
-  if(!el)return;
-  // Apenas o ciclo atualmente aberto (sem cicloId = não arquivado)
-  const contas=capCurrentWeekContas();
-  const total=contas.reduce((a,c)=>a+c.valor,0);
-  const pago=contas.filter(c=>c.pago==='sim').reduce((a,c)=>a+c.valor,0);
-  const pendente=contas.filter(c=>c.pago==='nao').reduce((a,c)=>a+c.valor,0);
-  const exeT=contas.filter(c=>c.tipo==='EXE').reduce((a,c)=>a+c.valor,0);
-  const rapT=contas.filter(c=>c.tipo==='RAP').reduce((a,c)=>a+c.valor,0);
-  const saldos=State.capSaldos.reduce((a,s)=>a+s.valor,0);
-  el.innerHTML=[
-    {lbl:'Total Geral',val:capMoney(total),cls:'stat-teal',col:'var(--accent-teal)'},
-    {lbl:'Total Pago',val:capMoney(pago),cls:'stat-green',col:'var(--accent-green)'},
-    {lbl:'Total Pendente',val:capMoney(pendente),cls:'stat-orange',col:'var(--accent-orange)'},
-    {lbl:'Total EXE',val:capMoney(exeT),cls:'stat-teal',col:'var(--accent-teal)'},
-    {lbl:'Total RAP',val:capMoney(rapT),cls:'stat-amber',col:'var(--accent-amber)'},
-    {lbl:'Saldo Atual',val:capMoney(saldos),cls:'stat-blue',col:'var(--accent-blue)'},
-  ].map(x=>`<div class="stat-card ${x.cls}"><div class="stat-info"><div class="stat-label">${x.lbl}</div><div class="stat-value" style="font-size:16px;color:${x.col}">${x.val}</div></div></div>`).join('');
-
-  // Percentual EXE vs RAP
-  const pctExe=total>0?Math.round(exeT/total*100):0;
-  const pctRap=100-pctExe;
-  const percEl=document.getElementById('cap-pct-bar');
-  if(percEl)percEl.innerHTML=`
-    <div style="margin-bottom:10px;display:flex;justify-content:space-between;font-size:12px">
-      <span style="color:var(--accent-teal)">EXE: ${pctExe}% (${capMoney(exeT)})</span>
-      <span style="color:var(--accent-amber)">RAP: ${pctRap}% (${capMoney(rapT)})</span>
-    </div>
-    <div style="height:12px;border-radius:6px;background:var(--bg-elevated);overflow:hidden;display:flex">
-      <div style="width:${pctExe}%;background:var(--accent-teal);transition:width .5s"></div>
-      <div style="width:${pctRap}%;background:var(--accent-amber);transition:width .5s"></div>
-    </div>`;
-
-  renderRanking('cap-ranking-forn','fornecedor',contas);
-  renderRanking('cap-ranking-fonte','fonte',contas);
 }
 /* ── RELATÓRIO POR CICLO (movido para a aba Histórico Semanal) ── */
 function renderRelatorioCiclos(){
@@ -11185,98 +12327,6 @@ function pfSalvarHistorico(cicloId){
   showToast('✅ Programação Financeira atualizada: '+val,'success');
 }
 
-function renderHistorico(){
-  renderRelatorioCiclos();
-  const el=document.getElementById('cap-historico-list');
-  if(!el)return;
-  const cnt=document.getElementById('cap-hist-count');
-  if(cnt)cnt.textContent=State.capHistorico.length+' ciclos finalizados';
-
-  const per=10, total=State.capHistorico.length, pages=Math.max(1,Math.ceil(total/per));
-  State.capHistPage=Math.min(Math.max(1,State.capHistPage||1),pages);
-  const pageItems=State.capHistorico.slice((State.capHistPage-1)*per,State.capHistPage*per);
-
-  el.innerHTML=pageItems.length?pageItems.map((h,idx)=>{
-    const exeSol=h.rows?.filter(r=>r.tipo==='EXE').reduce((a,r)=>a+r.solicitar,0)||0;
-    const rapSol=h.rows?.filter(r=>r.tipo==='RAP').reduce((a,r)=>a+r.solicitar,0)||0;
-    const lancs=h.lancamentosDetalhes||[];
-    // Fontes envolvidas
-    const fontesSet=new Set([...(h.rows||[]).map(r=>r.fonte),...lancs.map(l=>l.fonte)].filter(Boolean));
-    const fontesHtml=[...fontesSet].map(f=>{const fo=fonteByCodigo(f);return `<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--accent-amber);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:5px;padding:2px 7px"><span style="width:6px;height:6px;border-radius:50%;background:${fo.cor};display:inline-block"></span>${f}</span>`;}).join('');
-    const lancHtml=lancs.length?`
-      <div style="padding:0 18px 14px">
-        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--text-muted);margin-bottom:8px">
-          Lançamentos do Ciclo (${lancs.length})
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          ${lancs.map(l=>`<div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:11px;min-width:220px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-              <span class="status-badge ${l.tipo==='EXE'?'badge-exe':'badge-rap'}">${l.tipo}</span>
-              <span style="font-family:var(--font-mono);color:var(--accent-amber);font-weight:700;font-size:10px">${l.fonte}</span>
-            </div>
-            <div style="font-family:var(--font-mono);color:var(--accent-teal);font-weight:700;font-size:11px;margin-bottom:2px">${l.documento}</div>
-            <div style="color:var(--text-secondary);font-size:11px;margin-bottom:2px">${l.fornecedor}</div>
-            ${l.docFornecedor?`<div style="font-family:var(--font-mono);color:var(--accent-purple);font-size:10px;margin-bottom:2px">${l.docFornecedor}</div>`:''}
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-              <span class="status-badge ${l.pago==='sim'?'badge-pago':'badge-nao-pago'}" style="font-size:9px">${l.pago==='sim'?'Pago':'Não Pago'}</span>
-              <strong style="color:var(--text-primary)">${capMoney(l.valor)}</strong>
-            </div>
-          </div>`).join('')}
-        </div>
-      </div>`
-    :h.rows&&h.rows.length?`<div style="padding:0 18px 14px;display:flex;gap:8px;flex-wrap:wrap">${h.rows.map(r=>`<div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:11px"><span class="status-badge ${r.tipo==='EXE'?'badge-exe':'badge-rap'}" style="margin-right:6px">${r.tipo}</span><span style="font-family:var(--font-mono);color:var(--accent-amber);font-weight:700">${r.fonte}</span> → <b style="color:var(--accent-amber)">${capMoney(r.solicitar)}</b></div>`).join('')}</div>`
-    :'';
-
-    // ── Bloco PF: sempre visível com input direto editável ──
-    const pfSaved = h.numeroPF ? ' pf-saved' : '';
-    const pfPfBlock = `
-      <div class="hist-pf-block">
-        <div class="hist-pf-label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg>
-          Nº Prog. Financeira
-        </div>
-        <div class="hist-pf-input-wrap">
-          <input type="text"
-            class="hist-pf-input${pfSaved}"
-            id="hist-pf-input-${h.id}"
-            value="${h.numeroPF||''}"
-            placeholder="Ex: 154704/2026PF000001"
-            oninput="pfHistValidate(this)"
-            onkeydown="if(event.key==='Enter')pfSalvarHistoricoInline('${h.id}')">
-          <button class="hist-pf-save-btn" onclick="pfSalvarHistoricoInline('${h.id}')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Salvar PF
-          </button>
-          ${h.numeroPF?`<span style="font-size:10px;color:var(--accent-emerald);font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:3px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px"><polyline points="20 6 9 17 4 12"/></svg>Vinculada</span>`:'<span style="font-size:10px;color:var(--text-muted);white-space:nowrap">⚠ Não vinculada</span>'}
-        </div>
-      </div>`;
-
-    return `
-      <div class="hist-item" style="flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px">
-          <div class="hist-item-left">
-            <div class="hist-semana">🗓 ${h.semana}</div>
-            <div class="hist-periodo">${h.contas} conta(s) · Encerrado em ${h.finalizadoEm?new Date(h.finalizadoEm).toLocaleString('pt-BR'):'—'}</div>
-            ${fontesSet.size?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${fontesHtml}</div>`:''}
-          </div>
-          <div class="hist-item-right">
-            <div class="hist-stat"><span class="hist-stat-label">EXE Solic.</span><span class="hist-stat-val" style="color:var(--accent-teal)">${capMoney(exeSol)}</span></div>
-            <div class="hist-stat"><span class="hist-stat-label">RAP Solic.</span><span class="hist-stat-val" style="color:var(--accent-amber)">${capMoney(rapSol)}</span></div>
-            <div class="hist-stat"><span class="hist-stat-label">Total Solic.</span><span class="hist-stat-val">${capMoney(h.totalSolicitado)}</span></div>
-            <div class="hist-stat"><span class="hist-stat-label">Total Pago</span><span class="hist-stat-val" style="color:var(--accent-green)">${capMoney(h.totalPago||0)}</span></div>
-          </div>
-        </div>
-        ${pfPfBlock}
-        ${lancHtml}
-      </div>
-    `;
-  }).join(''):'<div class="cap-empty" style="padding:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Nenhum ciclo finalizado.</div>';
-
-  const info=document.getElementById('cap-hist-pag-info');
-  if(info)info.textContent=total+' ciclo(s) | página '+State.capHistPage+' de '+pages;
-  const btns=document.getElementById('cap-hist-pag-btns');
-  if(btns)btns.innerHTML='<button class="cap-pag-btn" onclick="State.capHistPage--;renderHistorico()" '+(State.capHistPage<=1?'disabled':'')+'>‹</button><button class="cap-pag-btn active">'+State.capHistPage+'</button><button class="cap-pag-btn" onclick="State.capHistPage++;renderHistorico()" '+(State.capHistPage>=pages?'disabled':'')+'>›</button>';
-}
 function refreshCapDatalists(){
   // Datalist para fonte (legado / filtros)
   const fl=document.getElementById('cap-fontes-list');
@@ -13207,7 +14257,7 @@ function empgenInit(){
 function exportCapPDF(){
   const contas=capCurrentWeekContas();
   if(!contas.length){showToast('Não há lançamentos no ciclo atual para exportar.','info');return;}
-  const cicloLabel=State.capCicloLabel||('Iniciado em '+new Date(State.capCicloInicioAt||Date.now()).toLocaleDateString('pt-BR'));
+  const cicloLabel=capCicloLabelAtual();
   const total=contas.reduce((a,c)=>a+c.valor,0);
   const exeT=contas.filter(c=>c.tipo==='EXE').reduce((a,c)=>a+c.valor,0);
   const rapT=contas.filter(c=>c.tipo==='RAP').reduce((a,c)=>a+c.valor,0);
@@ -21329,6 +22379,404 @@ renderTable();
 })();
 
 </script>
+
+<script id="numera-comparador-script">
+/* ============================================================
+   NUMERA — COMPARADOR DE CPF/CNPJ (Lista A × Lista B)
+   - Normalização: somente dígitos, como TEXTO (zeros à esquerda preservados; nunca converte para número).
+   - Comparação por conteúdo (independe da ordem) + modo complementar por posição.
+   - Validação de dígitos verificadores é apenas AUXILIAR: nunca exclui documento.
+   - Processamento 100% local; nada é persistido.
+   ============================================================ */
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const onlyDigits = s => String(s==null?"":s).replace(/\D/g,"");
+const nf = n => Number(n).toLocaleString("pt-BR");
+
+const taA=$("numera-cmpA"), taB=$("numera-cmpB");
+if(!taA||!taB) return;   // módulo não presente
+
+/* ---------- utilidades de documento ---------- */
+function fmtDoc(d){
+  if(d.length===11) return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,"$1.$2.$3-$4");
+  if(d.length===14) return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,"$1.$2.$3/$4-$5");
+  return d;
+}
+function validCPF(d){
+  if(d.length!==11 || /^(\d)\1{10}$/.test(d)) return false;
+  let s=0; for(let i=0;i<9;i++) s+=+d[i]*(10-i);
+  let r=(s*10)%11; if(r===10) r=0; if(r!==+d[9]) return false;
+  s=0; for(let i=0;i<10;i++) s+=+d[i]*(11-i);
+  r=(s*10)%11; if(r===10) r=0; return r===+d[10];
+}
+function validCNPJ(d){
+  if(d.length!==14 || /^(\d)\1{13}$/.test(d)) return false;
+  const w1=[5,4,3,2,9,8,7,6,5,4,3,2], w2=[6,5,4,3,2,9,8,7,6,5,4,3,2];
+  let s=0; for(let i=0;i<12;i++) s+=+d[i]*w1[i];
+  let r=s%11, d1=r<2?0:11-r; if(d1!==+d[12]) return false;
+  s=0; for(let i=0;i<13;i++) s+=+d[i]*w2[i];
+  r=s%11; const d2=r<2?0:11-r; return d2===+d[13];
+}
+
+/* ---------- toast (reutiliza o toast do NUMERA) ---------- */
+let toastTimer=null;
+function toast(msg,isErr){
+  const t=$("numera-toast"); if(!t) return;
+  t.textContent=msg; t.className="toast show"+(isErr?" error":"");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2800);
+}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+  const ta=document.createElement("textarea"); ta.value=text; ta.style.cssText="position:fixed;opacity:0";
+  document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta);
+  return Promise.resolve();
+}
+
+/* ---------- leitura da lista ---------- */
+/* Cada linha pode ter um ou mais documentos. Números são extraídos como "corridas" de dígitos com
+   pontuação de documento (. / -), sem jamais truncar: 12 dígitos NÃO viram um CPF de 11. */
+function parseList(text){
+  const entries=[]; let seq=0, ignorados=0;
+  String(text||"").replace(/^﻿/,"").split(/\r\n|\r|\n/).forEach((raw,li)=>{
+    const line=raw.trim(); if(!line) return;
+    const runs=line.match(/\d[\d.\/\-]*\d|\d/g);
+    if(!runs) return;                       // linha sem dígitos (cabeçalho/ruído)
+    const soNumeros=/^[\d.\/\-\s]+$/.test(line);
+    runs.forEach(run=>{
+      const digits=onlyDigits(run);
+      const tipo=digits.length===11?"CPF":(digits.length===14?"CNPJ":null);
+      const relevante=tipo || digits.length>=9 || (soNumeros && runs.length===1);
+      if(!relevante){ ignorados++; return; }
+      entries.push({pos:++seq,linha:li+1,original:run,digits,tipo,
+        dv:tipo?(tipo==="CPF"?validCPF(digits):validCNPJ(digits)):null});
+    });
+  });
+  entries.ignorados=ignorados;
+  return entries;
+}
+function indexar(entries){
+  const m=new Map();
+  entries.forEach(e=>{
+    if(!e.tipo) return;
+    let r=m.get(e.digits);
+    if(!r){ r={digits:e.digits,tipo:e.tipo,dv:e.dv,count:0,pos:[]}; m.set(e.digits,r); }
+    r.count++; r.pos.push(e.pos);
+  });
+  return m;
+}
+function resumoLista(entries){
+  const idx=indexar(entries);
+  const cpf=entries.filter(e=>e.tipo==="CPF").length, cnpj=entries.filter(e=>e.tipo==="CNPJ").length;
+  const inval=entries.filter(e=>!e.tipo).length;
+  let rep=0, excedentes=0; idx.forEach(r=>{ if(r.count>1){ rep++; excedentes+=r.count-1; } });
+  return {idx,total:entries.length,cpf,cnpj,inval,unicos:idx.size,repetidos:rep,excedentes};
+}
+
+/* ---------- info ao vivo ---------- */
+function atualizarInfo(ta,infoId){
+  const el=$(infoId); if(!el) return;
+  const ent=parseList(ta.value);
+  if(!ent.length){ el.innerHTML="Lista vazia."; return; }
+  const r=resumoLista(ent);
+  el.innerHTML="<b>"+nf(r.total)+"</b> registro(s) · CPF <b>"+nf(r.cpf)+"</b> · CNPJ <b>"+nf(r.cnpj)+"</b> · únicos <b>"+nf(r.unicos)+"</b>"+
+    (r.repetidos?" · <span class=\"warn\">repetidos "+nf(r.repetidos)+"</span>":"")+
+    (r.inval?" · <span class=\"bad\">inválidos "+nf(r.inval)+"</span>":"");
+}
+let tInfo=null;
+function onInput(){
+  clearTimeout(tInfo);
+  tInfo=setTimeout(()=>{
+    atualizarInfo(taA,"numera-cmpInfoA"); atualizarInfo(taB,"numera-cmpInfoB");
+    const st=$("numera-cmpStale"); if(st) st.style.display="block";
+  },160);
+}
+taA.addEventListener("input",onInput); taB.addEventListener("input",onInput);
+
+/* ---------- importação TXT/CSV/Excel ---------- */
+function textoCelula(cell){
+  if(!cell||cell.v===undefined||cell.v===null) return "";
+  if(cell.t==="s") return String(cell.v);
+  if(cell.t==="n"){
+    // Se o Excel mostra a célula com zeros à esquerda (formato 000…), usa o texto formatado
+    if(cell.w && /^\d+$/.test(cell.w)) return cell.w;
+    if(Number.isInteger(cell.v) && Math.abs(cell.v)<1e15) return String(cell.v);
+    return cell.w || String(cell.v);
+  }
+  return String(cell.v);
+}
+function linhasDeWorkbook(wb){
+  const linhas=[];
+  wb.SheetNames.forEach(name=>{
+    const sh=wb.Sheets[name]; if(!sh||!sh["!ref"]) return;
+    const rg=XLSX.utils.decode_range(sh["!ref"]);
+    for(let r=rg.s.r;r<=rg.e.r;r++){
+      for(let c=rg.s.c;c<=rg.e.c;c++){
+        const t=textoCelula(sh[XLSX.utils.encode_cell({r,c})]);
+        if(t && /\d/.test(t)) linhas.push(t);
+      }
+    }
+  });
+  return linhas;
+}
+function importarArquivo(file,ta,infoId,rotulo){
+  if(!file) return;
+  const nome=file.name.toLowerCase();
+  const concluir=texto=>{
+    ta.value=texto; atualizarInfo(ta,infoId);
+    const n=parseList(texto).length;
+    const st=$("numera-cmpStale"); if(st) st.style.display="block";
+    toast(rotulo+" importada: "+nf(n)+" registro(s) lido(s) de “"+file.name+"”.");
+  };
+  const rd=new FileReader();
+  rd.onerror=()=>toast("Erro durante a leitura do arquivo.",true);
+  if(/\.(txt|csv)$/.test(nome)){
+    rd.onload=e=>concluir(String(e.target.result||""));
+    rd.readAsText(file);
+  } else if(/\.(xlsx|xls)$/.test(nome)){
+    if(typeof XLSX==="undefined"){ toast("Biblioteca de planilhas indisponível (sem internet). Use .txt ou cole o texto.",true); return; }
+    rd.onload=e=>{
+      try{
+        const wb=XLSX.read(new Uint8Array(e.target.result),{type:"array"});
+        const linhas=linhasDeWorkbook(wb);
+        if(!linhas.length){ toast("Nenhuma célula com números foi encontrada na planilha.",true); return; }
+        concluir(linhas.join("\n"));
+      }catch(err){ console.error(err); toast("Arquivo corrompido ou ilegível.",true); }
+    };
+    rd.readAsArrayBuffer(file);
+  } else toast("Formato não suportado. Use .txt, .csv, .xlsx ou .xls.",true);
+}
+$("numera-cmpImpA").addEventListener("click",()=>$("numera-cmpFileA").click());
+$("numera-cmpImpB").addEventListener("click",()=>$("numera-cmpFileB").click());
+$("numera-cmpFileA").addEventListener("change",e=>{ importarArquivo(e.target.files[0],taA,"numera-cmpInfoA","Lista A"); e.target.value=""; });
+$("numera-cmpFileB").addEventListener("change",e=>{ importarArquivo(e.target.files[0],taB,"numera-cmpInfoB","Lista B"); e.target.value=""; });
+$("numera-cmpLimpA").addEventListener("click",()=>{ taA.value=""; onInput(); atualizarInfo(taA,"numera-cmpInfoA"); });
+$("numera-cmpLimpB").addEventListener("click",()=>{ taB.value=""; onInput(); atualizarInfo(taB,"numera-cmpInfoB"); });
+$("numera-cmpSwap").addEventListener("click",()=>{ const t=taA.value; taA.value=taB.value; taB.value=t; onInput(); atualizarInfo(taA,"numera-cmpInfoA"); atualizarInfo(taB,"numera-cmpInfoB"); });
+$("numera-cmpClearAll").addEventListener("click",()=>{
+  taA.value=""; taB.value=""; CMP.res=null;
+  atualizarInfo(taA,"numera-cmpInfoA"); atualizarInfo(taB,"numera-cmpInfoB");
+  $("numera-cmpResult").innerHTML="";
+});
+
+/* ---------- comparação ---------- */
+const CMP={res:null,tab:"both",q:"",limit:300,soDif:true};
+const POS_TXT=l=>l&&l.length?l.join(", "):"—";
+function posTxt(pos){ return pos.length>8?pos.slice(0,8).join(", ")+" … (+"+(pos.length-8)+")":pos.join(", "); }
+
+function comparar(){
+  const A=parseList(taA.value), B=parseList(taB.value);
+  if(!A.length||!B.length){ toast("Informe conteúdo nas duas listas (A e B) para comparar.",true); return; }
+  const ra=resumoLista(A), rb=resumoLista(B);
+  const both=[], onlyA=[], onlyB=[];
+  ra.idx.forEach((r,k)=>{ const o=rb.idx.get(k); if(o) both.push({digits:k,tipo:r.tipo,dv:r.dv,a:r,b:o}); else onlyA.push(r); });
+  rb.idx.forEach((r,k)=>{ if(!ra.idx.has(k)) onlyB.push(r); });
+  both.sort((x,y)=>x.a.pos[0]-y.a.pos[0]);
+  onlyA.sort((x,y)=>x.pos[0]-y.pos[0]);
+  onlyB.sort((x,y)=>x.pos[0]-y.pos[0]);
+  const dups=[];
+  [["A",ra],["B",rb]].forEach(([l,r])=>r.idx.forEach(x=>{ if(x.count>1) dups.push({lista:l,...x}); }));
+  dups.sort((x,y)=>x.lista.localeCompare(y.lista)||x.pos[0]-y.pos[0]);
+  const invalidos=[];
+  [["A",A],["B",B]].forEach(([l,arr])=>arr.forEach(e=>{ if(!e.tipo) invalidos.push({lista:l,...e}); }));
+  // aviso de DV (únicos)
+  const dvMap=new Map();
+  [["A",ra],["B",rb]].forEach(([l,r])=>r.idx.forEach(x=>{
+    if(x.dv===false){ const k=x.digits; const o=dvMap.get(k)||{digits:k,tipo:x.tipo,inA:false,inB:false}; o["in"+l]=true; dvMap.set(k,o); }
+  }));
+  const dvAviso=[...dvMap.values()];
+  // posição (modo complementar)
+  const usaPos=$("numera-cmpPos").checked;
+  let posicoes=null, posIguais=0, posDif=0;
+  if(usaPos){
+    posicoes=[]; const n=Math.max(A.length,B.length);
+    for(let i=0;i<n;i++){
+      const a=A[i]||null, b=B[i]||null;
+      let sit;
+      if(a&&b) sit=a.digits===b.digits?"igual":"diferente"; else sit=a?"soA":"soB";
+      if(sit==="igual") posIguais++; else posDif++;
+      posicoes.push({pos:i+1,a,b,sit,aEmB:a&&a.tipo?rb.idx.has(a.digits):null,bEmA:b&&b.tipo?ra.idx.has(b.digits):null});
+    }
+  }
+  const conteudoIgual=onlyA.length===0&&onlyB.length===0;
+  CMP.res={A,B,ra,rb,both,onlyA,onlyB,dups,invalidos,dvAviso,usaPos,posicoes,posIguais,posDif,conteudoIgual,at:new Date()};
+  CMP.tab="both"; CMP.q=""; CMP.limit=300; CMP.soDif=true;
+  renderResultado();
+  $("numera-cmpResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("numera-cmpGo").addEventListener("click",comparar);
+
+/* ---------- seções de detalhe ---------- */
+function pill(t,cls){ return "<span class=\"pill "+cls+"\">"+esc(t)+"</span>"; }
+function tipoPill(t){ return pill(t,"info"); }
+function dvPill(dv){ return dv===true?pill("DV ✓","ok"):(dv===false?pill("DV ✗ aviso","warn"):pill("—","mute")); }
+
+function secoes(){
+  const R=CMP.res, S={};
+  S.both={label:"Em ambas",tone:"t-ok",note:"Documentos presentes nas duas listas (comparação pelo conteúdo, independente da ordem).",
+    head:["Documento","Dígitos","Tipo","DV (aviso)","Lista A","Lista B"],
+    rows:R.both.map(x=>({doc:x.digits,text:[fmtDoc(x.digits),x.digits,x.tipo,x.dv===false?"DV inválido":"",posTxt(x.a.pos),posTxt(x.b.pos)],
+      cells:["<td class=\"mono\">"+esc(fmtDoc(x.digits))+"</td>","<td class=\"mono\">"+esc(x.digits)+"</td>","<td>"+tipoPill(x.tipo)+"</td>","<td>"+dvPill(x.dv)+"</td>",
+        "<td>"+x.a.count+"× · pos. "+esc(posTxt(x.a.pos))+"</td>","<td>"+x.b.count+"× · pos. "+esc(posTxt(x.b.pos))+"</td>"]}))};
+  const solo=(arr,lbl)=>({head:["Documento","Dígitos","Tipo","DV (aviso)","Ocorrências","Posições"],
+    rows:arr.map(x=>({doc:x.digits,text:[fmtDoc(x.digits),x.digits,x.tipo,x.dv===false?"DV inválido":"",String(x.count),posTxt(x.pos)],
+      cells:["<td class=\"mono\">"+esc(fmtDoc(x.digits))+"</td>","<td class=\"mono\">"+esc(x.digits)+"</td>","<td>"+tipoPill(x.tipo)+"</td>","<td>"+dvPill(x.dv)+"</td>","<td>"+x.count+"×</td>","<td>"+esc(posTxt(x.pos))+"</td>"]}))});
+  S.onlyA={label:"Somente A",tone:R.onlyA.length?"t-div":"t-ok",note:"Presentes na Lista A e ausentes da Lista B.",...solo(R.onlyA)};
+  S.onlyB={label:"Somente B",tone:R.onlyB.length?"t-div":"t-ok",note:"Presentes na Lista B e ausentes da Lista A.",...solo(R.onlyB)};
+  S.dup={label:"Duplicados",tone:R.dups.length?"t-warn":"t-ok",note:"Documentos que se repetem dentro de uma mesma lista. Duplicidade não altera o resultado da comparação por conteúdo (cada documento conta uma vez).",
+    head:["Lista","Documento","Dígitos","Tipo","Ocorrências","Posições"],
+    rows:R.dups.map(x=>({doc:x.digits,text:[x.lista,fmtDoc(x.digits),x.digits,x.tipo,String(x.count),posTxt(x.pos)],
+      cells:["<td>"+pill("Lista "+x.lista,x.lista==="A"?"ok":"warn")+"</td>","<td class=\"mono\">"+esc(fmtDoc(x.digits))+"</td>","<td class=\"mono\">"+esc(x.digits)+"</td>","<td>"+tipoPill(x.tipo)+"</td>","<td><b>"+x.count+"×</b></td>","<td>"+esc(posTxt(x.pos))+"</td>"]}))};
+  S.inv={label:"Inválidos",tone:R.invalidos.length?"t-div":"t-ok",note:"Registros numéricos que não têm 11 (CPF) nem 14 (CNPJ) dígitos. Não entram na comparação, mas ficam registrados aqui para correção (ex.: zeros à esquerda perdidos em planilha).",
+    head:["Lista","Posição","Linha","Texto original","Dígitos","Qtd. dígitos","Motivo"],
+    rows:R.invalidos.map(x=>({doc:x.digits,text:[x.lista,String(x.pos),String(x.linha),x.original,x.digits,String(x.digits.length),"Esperado 11 ou 14 dígitos"],
+      cells:["<td>"+pill("Lista "+x.lista,x.lista==="A"?"ok":"warn")+"</td>","<td>"+x.pos+"</td>","<td>"+x.linha+"</td>","<td class=\"mono\">"+esc(x.original)+"</td>","<td class=\"mono\">"+esc(x.digits)+"</td>","<td>"+x.digits.length+"</td>","<td>"+pill("Esperado 11 ou 14 dígitos","bad")+"</td>"]}))};
+  S.dv={label:"DV (aviso)",tone:R.dvAviso.length?"t-warn":"t-ok",note:"Validação auxiliar dos dígitos verificadores. É apenas um AVISO: estes documentos permanecem na comparação e nunca são excluídos.",
+    head:["Documento","Dígitos","Tipo","Em A","Em B"],
+    rows:R.dvAviso.map(x=>({doc:x.digits,text:[fmtDoc(x.digits),x.digits,x.tipo,x.inA?"sim":"não",x.inB?"sim":"não"],
+      cells:["<td class=\"mono\">"+esc(fmtDoc(x.digits))+"</td>","<td class=\"mono\">"+esc(x.digits)+"</td>","<td>"+tipoPill(x.tipo)+"</td>","<td>"+(x.inA?pill("sim","ok"):pill("não","mute"))+"</td>","<td>"+(x.inB?pill("sim","ok"):pill("não","mute"))+"</td>"]}))};
+  if(R.usaPos){
+    const lista=R.posicoes.filter(p=>!CMP.soDif||p.sit!=="igual");
+    S.pos={label:"Posição",tone:R.posDif?"t-div":"t-ok",note:"Modo complementar: compara o registro de mesma posição nas duas listas (ordem de leitura, incluindo duplicados e inválidos). Não substitui a comparação por conteúdo.",pos:true,
+      head:["Posição","Lista A","Lista B","Situação","Observação"],
+      rows:lista.map(p=>{
+        const sitTxt=p.sit==="igual"?"Igual":(p.sit==="diferente"?"Diferente":(p.sit==="soA"?"Somente em A":"Somente em B"));
+        const obs=p.sit==="diferente"?("A "+(p.aEmB===null?"inválido":(p.aEmB?"existe em B":"não existe em B"))+" · B "+(p.bEmA===null?"inválido":(p.bEmA?"existe em A":"não existe em A"))):"";
+        const av=p.a?p.a.digits:"", bv=p.b?p.b.digits:"";
+        return {doc:null,text:[String(p.pos),av,bv,sitTxt,obs],
+          cells:["<td>"+p.pos+"</td>","<td class=\"mono\">"+(p.a?esc(p.a.tipo?fmtDoc(av):av):"—")+"</td>","<td class=\"mono\">"+(p.b?esc(p.b.tipo?fmtDoc(bv):bv):"—")+"</td>",
+            "<td>"+pill(sitTxt,p.sit==="igual"?"ok":(p.sit==="diferente"?"bad":"warn"))+"</td>","<td style=\"font-size:11.5px;color:var(--text-soft)\">"+esc(obs)+"</td>"]};
+      })};
+  }
+  return S;
+}
+
+function contagemSecao(k){
+  const R=CMP.res;
+  return ({both:R.both.length,onlyA:R.onlyA.length,onlyB:R.onlyB.length,dup:R.dups.length,inv:R.invalidos.length,dv:R.dvAviso.length,pos:R.posDif})[k];
+}
+
+function filtrar(rows){
+  const q=CMP.q.trim().toLowerCase(), qd=onlyDigits(CMP.q);
+  if(!q) return rows;
+  return rows.filter(r=>{ const t=r.text.join(" ").toLowerCase(); return t.includes(q)||(qd&&t.replace(/\D/g,"").includes(qd)); });
+}
+
+function renderSecao(){
+  const box=$("numera-cmpSec"); if(!box||!CMP.res) return;
+  const S=secoes(); const s=S[CMP.tab]||S.both;
+  const rows=filtrar(s.rows);
+  const vis=rows.slice(0,CMP.limit);
+  const extra=s.pos?"<label class=\"checkbox-opt\" style=\"margin:0\"><input type=\"checkbox\" id=\"numera-cmpSoDif\" "+(CMP.soDif?"checked":"")+"><span>Somente divergências</span></label>":"";
+  box.innerHTML=
+    "<div class=\"cmp-sec-tools\"><input type=\"text\" class=\"search-input\" id=\"numera-cmpBusca\" placeholder=\"Pesquisar nesta seção…\" value=\""+esc(CMP.q)+"\">"+extra+
+    (s.pos?"":"<button type=\"button\" class=\"btn\" id=\"numera-cmpCopy\">Copiar dígitos ("+nf(rows.length)+")</button>")+
+    "<button type=\"button\" class=\"btn primary\" id=\"numera-cmpExport\">Exportar Excel (todas as seções)</button></div>"+
+    "<div class=\"cmp-sec-note\">"+esc(s.note)+(CMP.q.trim()?" · <b>"+nf(rows.length)+"</b> de "+nf(s.rows.length)+" após a busca.":"")+"</div>"+
+    "<div class=\"cmp-tbl-wrap\"><table class=\"cmp-tbl\"><thead><tr>"+s.head.map(h=>"<th>"+esc(h)+"</th>").join("")+"</tr></thead><tbody>"+
+    (vis.length?vis.map(r=>"<tr>"+r.cells.join("")+"</tr>").join(""):"<tr><td colspan=\""+s.head.length+"\" style=\"text-align:center;color:var(--text-soft);padding:26px\">"+(s.rows.length?"Nenhum registro corresponde à busca.":"Nenhum registro nesta seção.")+"</td></tr>")+
+    "</tbody></table></div>"+
+    (rows.length>vis.length?"<div style=\"padding:12px 16px;display:flex;gap:10px;align-items:center;border-top:1px solid var(--paper-dim)\"><span class=\"cmp-info\">Exibindo "+nf(vis.length)+" de "+nf(rows.length)+".</span><button type=\"button\" class=\"btn\" id=\"numera-cmpMais\">Mostrar mais 300</button></div>":"");
+  const b=$("numera-cmpBusca");
+  b.addEventListener("input",()=>{ CMP.q=b.value; CMP.limit=300; const pos=b.selectionStart; renderSecao(); const nb=$("numera-cmpBusca"); nb.focus(); try{nb.setSelectionRange(pos,pos);}catch(e){} });
+  const sd=$("numera-cmpSoDif"); if(sd) sd.addEventListener("change",()=>{ CMP.soDif=sd.checked; CMP.limit=300; renderSecao(); });
+  const cp=$("numera-cmpCopy"); if(cp) cp.addEventListener("click",()=>{
+    const docs=rows.map(r=>r.doc).filter(Boolean);
+    if(!docs.length){ toast("Nada para copiar nesta seção.",true); return; }
+    copyText(docs.join("\n")).then(()=>toast(nf(docs.length)+" documento(s) copiado(s)."));
+  });
+  $("numera-cmpExport").addEventListener("click",exportarExcel);
+  const mais=$("numera-cmpMais"); if(mais) mais.addEventListener("click",()=>{ CMP.limit+=300; renderSecao(); });
+}
+
+/* ---------- resultado: status, dashboard, laudo e abas ---------- */
+function renderResultado(){
+  const R=CMP.res, out=$("numera-cmpResult"); if(!R||!out) return;
+  const ok=R.conteudoIgual;
+  const ressalvas=[];
+  if(R.dups.length) ressalvas.push(nf(R.dups.length)+" duplicidade(s)");
+  if(R.invalidos.length) ressalvas.push(nf(R.invalidos.length)+" registro(s) inválido(s)");
+  if(R.dvAviso.length) ressalvas.push(nf(R.dvAviso.length)+" aviso(s) de DV");
+  const st="<div class=\"cmp-status "+(ok?"ok":"bad")+"\"><div class=\"ico\">"+(ok?"✔":"✖")+"</div><div><div class=\"t1\">"+(ok?"LISTAS COMPATÍVEIS — MESMO CONTEÚDO":"LISTAS DIVERGENTES")+"</div><div class=\"t2\">"+
+    (ok?"Todos os "+nf(R.both.length)+" documento(s) único(s) constam nas duas listas."+(ressalvas.length?" Ressalvas: "+ressalvas.join(", ")+".":"")
+       :nf(R.onlyA.length)+" documento(s) somente na Lista A e "+nf(R.onlyB.length)+" somente na Lista B; "+nf(R.both.length)+" em comum."+(ressalvas.length?" Também: "+ressalvas.join(", ")+".":""))+
+    (R.usaPos?" · Por posição: "+nf(R.posIguais)+" igual(is), "+nf(R.posDif)+" diferente(s)"+(ok&&R.posDif?" (mesmo conteúdo em ordem diferente)":"")+".":"")+"</div></div></div>";
+  const card=(cls,lbl,val,sub)=>"<div class=\"card dash-card "+cls+"\"><div class=\"label\">"+lbl+"</div><div class=\"value\">"+val+"</div><div class=\"sub\">"+sub+"</div></div>";
+  const dash="<div class=\"cmp-dash\">"+
+    card("mint","Lista A",nf(R.ra.total),nf(R.ra.unicos)+" único(s) · CPF "+nf(R.ra.cpf)+" · CNPJ "+nf(R.ra.cnpj))+
+    card("amber","Lista B",nf(R.rb.total),nf(R.rb.unicos)+" único(s) · CPF "+nf(R.rb.cpf)+" · CNPJ "+nf(R.rb.cnpj))+
+    card("mint","Em ambas",nf(R.both.length),"documentos únicos em comum")+
+    card(R.onlyA.length||R.onlyB.length?"coral":"mint","Somente A / B",nf(R.onlyA.length)+" / "+nf(R.onlyB.length),"presentes em apenas uma lista")+
+    card(R.dups.length?"amber":"mint","Duplicados",nf(R.dups.length),"A: "+nf(R.ra.repetidos)+" · B: "+nf(R.rb.repetidos)+" documento(s) repetido(s)")+
+    card(R.invalidos.length?"coral":"mint","Inválidos",nf(R.invalidos.length),"A: "+nf(R.ra.inval)+" · B: "+nf(R.rb.inval)+" (≠ 11/14 dígitos)")+
+    card(R.dvAviso.length?"amber":"mint","DV (aviso)",nf(R.dvAviso.length),"documentos únicos com DV inconsistente")+
+    card(R.usaPos?(R.posDif?"coral":"mint"):"mint","Posição",R.usaPos?nf(R.posIguais)+" / "+nf(R.posicoes.length):"—",R.usaPos?"posições coincidentes":"modo complementar desativado")+
+    "</div>";
+  // Laudo automático (somente com dados reais da comparação)
+  const dt=R.at.toLocaleString("pt-BR");
+  const P=[];
+  P.push("Foram comparadas duas listas: a <b>Lista A</b>, com "+nf(R.ra.total)+" registro(s) ("+nf(R.ra.cpf)+" CPF, "+nf(R.ra.cnpj)+" CNPJ e "+nf(R.ra.inval)+" inválido(s)), e a <b>Lista B</b>, com "+nf(R.rb.total)+" registro(s) ("+nf(R.rb.cpf)+" CPF, "+nf(R.rb.cnpj)+" CNPJ e "+nf(R.rb.inval)+" inválido(s)). Após a normalização (remoção de máscaras, com preservação dos zeros à esquerda), restaram "+nf(R.ra.unicos)+" documento(s) único(s) na Lista A e "+nf(R.rb.unicos)+" na Lista B.");
+  P.push("Pelo <b>conteúdo</b>, "+nf(R.both.length)+" documento(s) constam em ambas as listas; "+nf(R.onlyA.length)+" constam somente na Lista A e "+nf(R.onlyB.length)+" somente na Lista B."+(ok?" Os conjuntos de documentos são idênticos.":" Os conjuntos de documentos <b>não</b> são idênticos."));
+  P.push(R.dups.length?("<b>Duplicidades:</b> a Lista A possui "+nf(R.ra.repetidos)+" documento(s) repetido(s) ("+nf(R.ra.excedentes)+" ocorrência(s) excedente(s)) e a Lista B possui "+nf(R.rb.repetidos)+" ("+nf(R.rb.excedentes)+" excedente(s)). Cada documento foi considerado uma única vez na comparação."):"<b>Duplicidades:</b> não foram encontrados documentos repetidos dentro de nenhuma das listas.");
+  P.push(R.invalidos.length?("<b>Registros inválidos:</b> "+nf(R.invalidos.length)+" registro(s) numérico(s) não possuem 11 nem 14 dígitos e ficaram fora da comparação (Lista A: "+nf(R.ra.inval)+"; Lista B: "+nf(R.rb.inval)+"). Verifique, por exemplo, zeros à esquerda perdidos em planilhas."):"<b>Registros inválidos:</b> todos os registros lidos possuem 11 (CPF) ou 14 (CNPJ) dígitos.");
+  P.push(R.dvAviso.length?("<b>Validação auxiliar de dígitos verificadores:</b> "+nf(R.dvAviso.length)+" documento(s) único(s) não passaram no cálculo dos DV. Trata-se de aviso informativo; esses documentos permaneceram na comparação."):"<b>Validação auxiliar de dígitos verificadores:</b> todos os documentos comparados passaram no cálculo dos DV.");
+  if(R.usaPos) P.push("<b>Modo posição:</b> de "+nf(R.posicoes.length)+" posição(ões) analisada(s), "+nf(R.posIguais)+" coincidem e "+nf(R.posDif)+" diferem."+(ok&&R.posDif?" Como o conteúdo é o mesmo, a diferença decorre apenas da ordem dos registros.":""));
+  const laudo="<div class=\"card cmp-laudo "+(ok?"":"bad")+"\"><div class=\"head-row\"><h3>LAUDO DE COMPARAÇÃO</h3><span class=\"cmp-info\">Gerado em "+esc(dt)+"</span></div>"+P.map(p=>"<p>"+p+"</p>").join("")+
+    "<p class=\"res\">RESULTADO: "+(ok?"LISTAS COMPATÍVEIS (MESMO CONTEÚDO)":"LISTAS DIVERGENTES")+"</p></div>";
+  // Abas
+  const S=secoes(); const ordem=["both","onlyA","onlyB","dup","inv","dv"].concat(S.pos?["pos"]:[]);
+  const tabs="<div class=\"cmp-tabs\">"+ordem.map(k=>"<button type=\"button\" class=\"cmp-tab "+S[k].tone+(CMP.tab===k?" active":"")+"\" data-k=\""+k+"\">"+esc(S[k].label)+" <span class=\"n\">"+nf(contagemSecao(k))+"</span></button>").join("")+"</div>";
+  out.innerHTML="<div id=\"numera-cmpStale\" class=\"cmp-info warn\" style=\"display:none;margin-top:14px\">⚠ As listas foram alteradas depois desta comparação. Clique em “COMPARAR LISTAS” para atualizar o resultado.</div>"+
+    st+dash+laudo+tabs+"<div class=\"card\" style=\"overflow:hidden;margin-top:0\" id=\"numera-cmpSec\"></div>";
+  out.querySelectorAll(".cmp-tab").forEach(b=>b.addEventListener("click",()=>{
+    CMP.tab=b.dataset.k; CMP.q=""; CMP.limit=300;
+    out.querySelectorAll(".cmp-tab").forEach(x=>x.classList.toggle("active",x===b));
+    renderSecao();
+  }));
+  renderSecao();
+}
+
+/* ---------- exportação Excel (todas as seções; documentos sempre como TEXTO) ---------- */
+function exportarExcel(){
+  const R=CMP.res; if(!R){ toast("Faça a comparação antes de exportar.",true); return; }
+  if(typeof XLSX==="undefined"){ toast("Biblioteca de planilhas indisponível (sem internet).",true); return; }
+  const S=secoes(); const wb=XLSX.utils.book_new();
+  const addSheet=(nome,aoa,cols)=>{
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    // força texto em todas as células de dados (evita perda de zeros à esquerda no Excel)
+    Object.keys(ws).forEach(ref=>{ if(ref[0]==="!") return; const c=ws[ref]; if(c.t==="n"&&!/^\d+$/.test(String(c.v))) return; c.t="s"; c.v=String(c.v); c.z="@"; });
+    if(cols) ws["!cols"]=cols.map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb,ws,nome);
+  };
+  addSheet("Resumo",[
+    ["Comparador de CPF/CNPJ","Gerado em "+R.at.toLocaleString("pt-BR")],
+    ["Resultado",R.conteudoIgual?"LISTAS COMPATÍVEIS (MESMO CONTEÚDO)":"LISTAS DIVERGENTES"],
+    ["Lista A — registros",String(R.ra.total)],["Lista A — únicos",String(R.ra.unicos)],["Lista A — CPF",String(R.ra.cpf)],["Lista A — CNPJ",String(R.ra.cnpj)],["Lista A — inválidos",String(R.ra.inval)],
+    ["Lista B — registros",String(R.rb.total)],["Lista B — únicos",String(R.rb.unicos)],["Lista B — CPF",String(R.rb.cpf)],["Lista B — CNPJ",String(R.rb.cnpj)],["Lista B — inválidos",String(R.rb.inval)],
+    ["Em ambas",String(R.both.length)],["Somente A",String(R.onlyA.length)],["Somente B",String(R.onlyB.length)],
+    ["Documentos duplicados (A+B)",String(R.dups.length)],["Inválidos (A+B)",String(R.invalidos.length)],["Aviso de DV (únicos)",String(R.dvAviso.length)],
+    ["Observação","DV é validação auxiliar: nenhum documento foi excluído por ela."]
+  ],[34,46]);
+  const nomes={both:"Em ambas",onlyA:"Somente A",onlyB:"Somente B",dup:"Duplicados",inv:"Invalidos",dv:"DV aviso",pos:"Posicao"};
+  Object.keys(S).forEach(k=>{
+    const s=S[k]; if(k==="pos"){ // exporta TODAS as posições, não apenas as divergências filtradas
+      const aoa=[s.head].concat(R.posicoes.map(p=>[String(p.pos),p.a?p.a.digits:"",p.b?p.b.digits:"",p.sit==="igual"?"Igual":(p.sit==="diferente"?"Diferente":(p.sit==="soA"?"Somente em A":"Somente em B"))," "]));
+      addSheet(nomes[k],aoa,[10,18,18,16,20]); return;
+    }
+    addSheet(nomes[k],[s.head].concat(s.rows.map(r=>r.text)),s.head.map((h,i)=>i<2?22:18));
+  });
+  XLSX.writeFile(wb,"COMPARACAO_CPF_CNPJ.xlsx",{bookType:"xlsx"});
+  toast("Excel exportado com todas as seções.");
+}
+
+atualizarInfo(taA,"numera-cmpInfoA"); atualizarInfo(taB,"numera-cmpInfoB");
+
+/* gancho de teste/diagnóstico (somente leitura) */
+window.NUMERA_CMP={parseList,validCPF,validCNPJ,fmtDoc,comparar,get resultado(){return CMP.res;}};
+})();
+</script>
+
 
 <!-- ============================================================
      MÓDULO RATEIO — SCRIPT INDEPENDENTE
